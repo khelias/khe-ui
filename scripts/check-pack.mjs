@@ -39,8 +39,12 @@ const expected = [
   'package.json',
 ];
 
+// Windows has npm only as a `.cmd` shim, which cannot be spawned without a shell, so npm
+// starts through node; `npm_execpath` is unset when this file runs outside an npm script.
+const npmCli = process.env.npm_execpath;
+const [command, prefix] = npmCli ? [process.execPath, [npmCli]] : ['npm', []];
 const [pack] = JSON.parse(
-  execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' }),
+  execFileSync(command, [...prefix, 'pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' }),
 );
 const actual = pack.files.map((file) => file.path).sort();
 const missing = expected.filter((path) => !actual.includes(path));

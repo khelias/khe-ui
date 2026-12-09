@@ -267,7 +267,7 @@ describe('renderSiteHeader', () => {
       'Koduautomaatika, Maja juhtimine, demo',
       'Töökoda, Detailid, mida ise kavandame ja prindime',
       'Jutud, Unejutud, ette loetud',
-      'Reisipäevik, Reisid kaardil, demo',
+      'retk, Pere reisid, demo',
       'Koduserver, Kuidas see kõik töötab',
       'Mängud, Õppemängud ja AI Seiklus',
     ]);

@@ -38,8 +38,8 @@ export const ROOMS: readonly Room[] = [
   },
   {
     id: 'trips',
-    name: { et: 'Reisipäevik', en: 'Travel journal' },
-    note: { et: 'Reisid kaardil, demo', en: 'Trips on a map, a demo' },
+    name: { et: 'retk', en: 'retk' },
+    note: { et: 'Pere reisid, demo', en: 'Family trips, a demo' },
     href: 'https://khe.ee/trips/',
   },
   {

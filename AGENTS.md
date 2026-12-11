@@ -161,8 +161,9 @@ between flex and grid items, so hidden text would read "Kodu , Avaleht".
 ## Tokens
 
 Every colour, border, radius, font family, width and weight is a
-`--khe-header-*` property. The defaults (khe.ee's former dark teal, weights
-600) sit on `:where(.site-header, .language-switcher:not(.site-header *))`,
+`--khe-header-*` property. The defaults (khe.ee's former dark teal, the
+brand's weight 700, the others 600) sit on
+`:where(.site-header, .language-switcher:not(.site-header *))`,
 so they cost no specificity and a value an app sets on `.site-header`
 reaches the switcher inside it. Apps set their palette on `.site-header`
 (and on a standalone `.language-switcher`), never on `:root`. The package
@@ -175,8 +176,9 @@ media query, wrapped whole in `:where()` so an app's value on
 ([docs/decisions/004](docs/decisions/004-rooms-menu-as-a-native-popover.md) point 4).
 The product view's selectors, under `:root[data-khe-view="product"]`, set
 only `display` on the mark, the rooms button and list, the slash and the
-demo line, and the title's size (estate ADR-035 point 11); the footer's hides the
-home link and the divider after it outside that view. The demo line sits
+demo line, and the title's size, weight and tracking, the brand's, since it
+leads the row in the mark's place (estate ADR-035 point 11); the footer's
+hides the home link and the divider after it outside that view. The demo line sits
 on `--khe-header-demo-bg`, under the header's border, its label in
 `--khe-header-text`, its sentence in `--khe-header-text-muted`, its link in
 `--khe-header-text`, underlined and `nowrap` so it wraps whole after the
@@ -193,6 +195,12 @@ CSS); a new property needs a default and is used through `var()` only. The
 toggle uses the switcher's border, radius and background tokens and draws
 its contrast disc in `--khe-header-text` (never `--khe-header-button-pressed-text`,
 so inverted active pills keep toggle hover contrast).
+
+The sizes are those of retk, the trips atlas's own header: the brand is
+1.875rem and the inner row 4.25rem high, 2.25rem and 5rem from 1024px.
+`--host-h`'s default and the menu's `top` and `max-height` write the row's
+height out per width, since `--host-h` sits on `html` and cannot read a
+property of the header; a test holds them to it.
 
 The menu opens in the top layer at `position: fixed`, just below the inner
 row (the heights `--host-h` defaults to), so over a demo line; with `fixed`

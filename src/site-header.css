@@ -20,7 +20,7 @@
   --khe-header-text-muted: #7f8a86;
   --khe-header-focus: rgba(94, 234, 212, 0.3);
 
-  --khe-header-brand-weight: 600;
+  --khe-header-brand-weight: 700;
   --khe-header-brand-radius: 6px;
   --khe-header-suffix: #fb4b57;
 
@@ -106,17 +106,17 @@
 }
 
 html:has(.site-header--fixed) {
-  --host-h: calc(3.65rem + 1px + env(safe-area-inset-top));
+  --host-h: calc(4.25rem + 1px + env(safe-area-inset-top));
 }
 
 .site-header__inner {
   width: min(var(--khe-header-max-width), 100%);
-  min-height: 3.5rem;
+  min-height: 4.25rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin: 0 auto;
-  padding: 0.45rem max(1rem, env(safe-area-inset-right)) 0.45rem max(1rem, env(safe-area-inset-left));
+  padding: 0.625rem max(1rem, env(safe-area-inset-right)) 0.625rem max(1rem, env(safe-area-inset-left));
 }
 
 .site-header__brand {
@@ -128,9 +128,9 @@ html:has(.site-header--fixed) {
   padding: 0 0.2rem 0 0;
   border-radius: var(--khe-header-brand-radius);
   color: var(--khe-header-text);
-  font-size: 1.0625rem;
+  font-size: 1.875rem;
   font-weight: var(--khe-header-brand-weight);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -161,10 +161,11 @@ html:has(.site-header--fixed) {
   min-width: 0;
   color: var(--khe-header-text);
   font-family: var(--khe-header-title-font);
-  font-size: 0.9rem;
+  font-size: 1.25rem;
   font-weight: var(--khe-header-title-weight);
   letter-spacing: 0;
-  line-height: 1.05;
+  /* Room for descenders: both names clip their overflow for the ellipsis. */
+  line-height: 1.25;
 }
 
 .site-header__rooms {
@@ -192,8 +193,8 @@ html:has(.site-header--fixed) {
 
 .site-header__rooms-chevron {
   flex-shrink: 0;
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 1.2rem;
+  height: 1.2rem;
   color: var(--khe-header-text-muted);
   transition: transform 0.16s;
 }
@@ -206,7 +207,7 @@ html:has(.site-header--fixed) {
 .site-header__slash {
   flex-shrink: 0;
   color: var(--khe-header-text-muted);
-  font-size: 0.9rem;
+  font-size: 1.25rem;
   pointer-events: none;
 }
 
@@ -268,11 +269,11 @@ html:has(.site-header--fixed) {
 .site-header__rooms-menu {
   position: fixed;
   inset: auto;
-  top: calc(3.65rem + 1px + env(safe-area-inset-top));
+  top: calc(4.25rem + 1px + env(safe-area-inset-top));
   left: calc(max(0px, (100% - var(--khe-header-max-width)) / 2) + max(1rem, env(safe-area-inset-left)));
   width: min(18rem, 100% - 2rem);
   height: auto;
-  max-height: calc(100dvh - 3.65rem - 1px - env(safe-area-inset-top) - 0.75rem);
+  max-height: calc(100dvh - 4.25rem - 1px - env(safe-area-inset-top) - 0.75rem);
   margin: 0;
   padding: 0.35rem;
   overflow: auto;
@@ -569,20 +570,14 @@ html:has(.site-header--fixed) {
 
 @media (max-width: 520px) {
   .site-header__inner {
-    min-height: 3.35rem;
     gap: 0.58rem;
-    padding: 0.3rem max(0.75rem, env(safe-area-inset-right)) 0.3rem max(0.75rem, env(safe-area-inset-left));
-  }
-
-  /* Narrower, not lower: the mark stays a 44px target. */
-  .site-header__brand {
-    font-size: 0.95rem;
+    padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
   }
 
   .site-header__rooms,
   .site-header__title,
   .site-header__slash {
-    font-size: 0.82rem;
+    font-size: 1.125rem;
   }
 
   .site-header__demo-inner {
@@ -590,13 +585,7 @@ html:has(.site-header--fixed) {
   }
 
   .site-header__rooms-menu {
-    top: calc(3.35rem + 1px + env(safe-area-inset-top));
     left: max(0.75rem, env(safe-area-inset-left));
-    max-height: calc(100dvh - 3.35rem - 1px - env(safe-area-inset-top) - 0.75rem);
-  }
-
-  html:has(.site-header--fixed) {
-    --host-h: calc(3.35rem + 1px + env(safe-area-inset-top));
   }
 
   /* An app's own action takes the title's room first, in the frame, where the mark and
@@ -627,12 +616,45 @@ html:has(.site-header--fixed) {
 }
 
 /* The product view (estate ADR-035 point 11): the script from @khelias/ui/view sets the attribute
-   before first paint. The app's title leads the row, at the size of a page's context
-   name; no mark, rooms or demo line. */
+   before first paint. The app's title leads the row in the mark's place, with its size,
+   weight and tracking; no mark, rooms or demo line. */
 :root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__slash, .site-header__demo) {
   display: none;
 }
 
 :root[data-khe-view="product"] .site-header__title {
-  font-size: 1.0625rem;
+  font-size: 1.875rem;
+  font-weight: var(--khe-header-brand-weight);
+  letter-spacing: -0.03em;
+}
+
+/* A taller row on a wide screen. --host-h sits on html, where it cannot read a
+   property of the header, so each height is written out. */
+@media (min-width: 1024px) {
+  html:has(.site-header--fixed) {
+    --host-h: calc(5rem + 1px + env(safe-area-inset-top));
+  }
+
+  .site-header__inner {
+    min-height: 5rem;
+  }
+
+  .site-header__brand {
+    font-size: 2.25rem;
+  }
+
+  .site-header__rooms,
+  .site-header__title,
+  .site-header__slash {
+    font-size: 1.375rem;
+  }
+
+  .site-header__rooms-menu {
+    top: calc(5rem + 1px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 5rem - 1px - env(safe-area-inset-top) - 0.75rem);
+  }
+
+  :root[data-khe-view="product"] .site-header__title {
+    font-size: 2.25rem;
+  }
 }

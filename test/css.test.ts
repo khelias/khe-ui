@@ -28,6 +28,9 @@ const rules = (source: string) =>
     body: body!,
   }));
 
+/** The body of the first rule with exactly this selector. */
+const body = (selector: string, from = css) => rules(from).find((rule) => rule.selector === selector)!.body;
+
 type Rgba = [number, number, number, number];
 
 function colour(name: string, from: ReadonlyMap<string, string> = defaults): Rgba {
@@ -111,10 +114,11 @@ describe('site-header.css', () => {
     expect(contrast(colour('--khe-header-text-muted'), switcher)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('defaults every weight to 600 and has no font face', () => {
+  it('defaults the brand weight to 700 and every other weight to 600, and has no font face', () => {
     const weights = [...defaults].filter(([name]) => name.endsWith('-weight'));
     expect(weights.length).toBeGreaterThanOrEqual(3);
-    expect(weights.every(([, value]) => value === '600')).toBe(true);
+    expect(defaults.get('--khe-header-brand-weight')).toBe('700');
+    expect(weights.filter(([name]) => name !== '--khe-header-brand-weight').every(([, value]) => value === '600')).toBe(true);
     expect(css).not.toMatch(/@font-face|@import/);
   });
 
@@ -123,10 +127,11 @@ describe('site-header.css', () => {
     expect(rooted.length).toBeGreaterThanOrEqual(6);
     for (const rule of rooted) {
       if (rule.selector.includes('data-khe-view')) {
-        expect(rule.body).not.toContain('--');
+        // It may read a token (the title takes the brand's weight) but sets none.
+        expect(declarations(rule.body).size).toBe(0);
         const names = [...rule.body.matchAll(/([a-z-]+):/g)].map(([, name]) => name ?? '');
         expect(names).not.toHaveLength(0);
-        expect(names.every((name) => /^(?:display|font-size|min-width|justify-content|margin-inline)$/.test(name))).toBe(true);
+        expect(names.every((name) => /^(?:display|font-size|font-weight|letter-spacing|min-width|justify-content|margin-inline)$/.test(name))).toBe(true);
         continue;
       }
       if (DARK_DOT_SELECTORS.includes(rule.selector)) {
@@ -247,7 +252,6 @@ describe('site-header.css', () => {
     const line = rules(css).find((rule) => rule.selector === '.site-header__demo');
     expect(line!.body).toMatch(/min-height: 2\.25rem;[\s\S]*padding: 0\.5rem 0;[\s\S]*border-top: 1px solid var\(--khe-header-border\);[\s\S]*background: var\(--khe-header-demo-bg\);/);
     expect(line!.body).toMatch(/font-size: 0\.8125rem;/);
-    const body = (selector: string, from = css) => rules(from).find((rule) => rule.selector === selector)!.body;
     expect(body('.site-header__demo-inner')).toMatch(/gap: 0\.625rem;/);
     expect(body('.site-header__demo-label')).toMatch(/flex-shrink: 0;[\s\S]*color: var\(--khe-header-text\);[\s\S]*font-weight: var\(--khe-header-title-weight\);/);
     expect(body('.site-header__demo-body')).toMatch(/min-width: 0;/);
@@ -268,7 +272,15 @@ describe('site-header.css', () => {
     expect(hidden!.selector).toBe(
       ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__slash, .site-header__demo)',
     );
-    expect(view.find((rule) => rule.selector === ':root[data-khe-view="product"] .site-header__title')!.body.trim()).toBe('font-size: 1.0625rem;');
+    // The title leads the row in the mark's place, so it takes the mark's type at both widths.
+    const title = ':root[data-khe-view="product"] .site-header__title';
+    expect(view.find((rule) => rule.selector === title)!.body.trim()).toBe(
+      'font-size: 1.875rem;\n  font-weight: var(--khe-header-brand-weight);\n  letter-spacing: -0.03em;',
+    );
+    expect(body('.site-header__brand')).toMatch(/font-size: 1\.875rem;[\s\S]*letter-spacing: -0\.03em;/);
+    const wide = mediaBlock('min-width: 1024px');
+    expect(body(title, wide).trim()).toBe('font-size: 2.25rem;');
+    expect(body('.site-header__brand', wide).trim()).toBe('font-size: 2.25rem;');
     // The narrow rules that hide the title make room for the mark and the room, so the frame alone has them.
     const narrow = mediaBlock('max-width: 360px');
     expect(rules(narrow).map((rule) => rule.selector)).toEqual([':where(:root:not([data-khe-view="product"])) :is(.site-header__title, .site-header__slash)']);
@@ -293,14 +305,25 @@ describe('site-header.css', () => {
   });
 
   it('includes env(safe-area-inset-top) on the header, fixed --host-h and rooms popover', () => {
-    const header = rules(css).find((rule) => rule.selector === '.site-header');
-    expect(header?.body).toContain('padding-top: env(safe-area-inset-top);');
+    expect(body('.site-header')).toContain('padding-top: env(safe-area-inset-top);');
     const fixed = rules(css).filter((rule) => rule.selector === 'html:has(.site-header--fixed)');
     expect(fixed.length).toBe(2);
     for (const rule of fixed) expect(rule.body).toContain('env(safe-area-inset-top)');
     const menus = rules(css).filter((rule) => rule.selector === '.site-header__rooms-menu' && rule.body.includes('top:'));
     expect(menus.length).toBe(2);
     for (const rule of menus) expect(rule.body).toContain('env(safe-area-inset-top)');
+  });
+
+  // The row's height is written out where it cannot be shared, so the copies must agree.
+  it.each([
+    ['below 1024px', () => css, '4.25rem'],
+    ['from 1024px', () => mediaBlock('min-width: 1024px'), '5rem'],
+  ] as const)('opens --host-h and the rooms menu right under the row %s', (_, source, height) => {
+    const at = (selector: string) => body(selector, source());
+    expect(at('.site-header__inner')).toContain(`min-height: ${height};`);
+    expect(at('html:has(.site-header--fixed)')).toContain(`--host-h: calc(${height} + 1px + env(safe-area-inset-top));`);
+    expect(at('.site-header__rooms-menu')).toContain(`top: calc(${height} + 1px + env(safe-area-inset-top));`);
+    expect(at('.site-header__rooms-menu')).toContain(`max-height: calc(100dvh - ${height} - 1px - env(safe-area-inset-top) - 0.75rem);`);
   });
 
 });

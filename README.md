@@ -5,7 +5,8 @@
 
 The shared site header and site footer of the KHE apps, published as
 [`@khelias/ui`](https://www.npmjs.com/package/@khelias/ui) for the apps that
-build them in. The header has the KHE.ee mark, a rooms menu naming the room
+build them in. The header has the KHE.ee mark (a red block with K, H and E
+on its faces, also shipped as `@khelias/ui/mark.svg`), a rooms menu naming the room
 you are in and listing the others, the app's name after a slash, an optional
 light/dark theme toggle and an ET/EN language switcher; the footer has the
 page links with the GitHub and LinkedIn marks and a line of text. Both are

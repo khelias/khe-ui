@@ -37,6 +37,16 @@ scripts and styles only.
    its button) carry what a consumer's own scripts need, limited to
    `data-*`, `aria-*`, `id`, `lang`, `dir`, `title` and `translate`, and
    never one the header sets itself.
+7. **The brand link holds the mark and the text** (amended 2026-12-13, 0.14.0):
+   the KHE.ee mark, a block with K, H and E on its faces, drawn inline as
+   `svg.site-header__mark` ahead of `span.site-header__brand-text`, which
+   holds the two spans the link held alone before. The drawing is data in
+   `core.ts`, coloured through `--khe-header-mark-*` (the same red in every
+   room and both themes); `src/mark.svg` is the same drawing with literal
+   colours, shipped as `@khelias/ui/mark.svg` for a page's tab icon, and a
+   test keeps the two equal. On a phone a room's header hides the text and
+   shows the block alone. Inside the package's own concern, so no estate ADR:
+   an app that wants the old header pins an older release.
 
 ## Alternatives considered
 

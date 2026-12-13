@@ -34,7 +34,7 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   `dist/design-lint.js` starts with the node shebang
 - `npm test` - the tests only
 - `npm run build` - `dist/`: `tsc -p tsconfig.build.json` plus copies of
-  `src/site-header.css` and `src/site-footer.css`; `prepack` runs it, so `npm pack` and `npm publish`
+  `src/site-header.css`, `src/site-footer.css` and `src/mark.svg`; `prepack` runs it, so `npm pack` and `npm publish`
   always ship a fresh build
 
 ## Layout
@@ -43,6 +43,10 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   defaults at the top
 - `src/site-footer.css` - the footer's anatomy; the `--khe-footer-*`
   defaults at the top
+- `src/mark.svg` - the KHE.ee mark as a standalone file with literal
+  colours, shipped as `@khelias/ui/mark.svg`; khe-sites' build copies it to
+  `/logo.svg`. The header draws the same block inline from `core.ts` (`MARK`),
+  and a test holds the two drawings together
 - `src/site-header.ts` - `renderSiteHeader(options)`, no DOM
 - `src/site-footer.ts` - `renderSiteFooter(options)`, no DOM
 - `src/react.tsx` - `<SiteHeader>`, `<SiteFooter>` and
@@ -66,7 +70,7 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   `checkedProductRoot`. Imports nothing and touches no DOM at load, like
   `theme.ts`
 - `src/core.ts` - the option types, the shared `attrs` and `href` checks,
-  the icons, and `prepareHeader()` and `prepareFooter()`, which check the
+  the icons, the mark's drawing, and `prepareHeader()` and `prepareFooter()`, which check the
   options and return every part's attributes in contract order; the
   renderers only lay them out. Not an entry point
 - `src/html.ts` - escaping and tag helpers of the string renderers. Not an
@@ -95,6 +99,10 @@ the tests and the consumers' checks:
   `aria-label`
 - `div.site-header__inner`
 - `a.site-header__brand.brand-mark` with `href`, `aria-label`, holding
+  `svg.site-header__mark` (`viewBox="0 0 160 160"`, `aria-hidden="true"`,
+  `focusable="false"`; three face paths `site-header__mark-top`, `-left` and
+  `-right`, then three `site-header__mark-letter` paths, each with a
+  `transform`, the K, H and E) and `span.site-header__brand-text` holding
   `<span>KHE</span><span class="brand-mark__suffix">.ee</span>`
 - with `rooms`: `button.site-header__rooms` with `type="button"`,
   `popovertarget="khe-rooms"` (React writes `popoverTarget`),
@@ -192,7 +200,9 @@ makes it full-bleed itself. Muted text, inactive-button and menu text
 contrast stay at 4.5:1 or more against the defaults, and every dot at 3:1
 on the family paper and surface of its theme (tests read them from the
 CSS); a new property needs a default and is used through `var()` only. The
-toggle uses the switcher's border, radius and background tokens and draws
+toggle uses the switcher's border and background tokens (a fixed 50% radius,
+a circle; the switcher's own radius, a pill by default, also sets its buttons'
+radius, less the padding) and draws
 its contrast disc in `--khe-header-text` (never `--khe-header-button-pressed-text`,
 so inverted active pills keep toggle hover contrast).
 
@@ -216,6 +226,25 @@ switcher never shrink. The list's
 `li` rules have two classes, so a page's `li` rules, scoped by one class or
 none, do not reach them; its `ul` rule has one class and wins over a page's
 element rules.
+
+The mark is a block with K, H and E on its faces. Its faces take
+`--khe-header-mark-top`, `-left` and `-right` and the letters
+`--khe-header-mark-ink`, defaulting to the red and the paper of `src/mark.svg`:
+one drawing for both themes, and the family's mark in every room, so an app
+leaves them alone (a room's accent stays in `.ee` and its dot). It is 2.375rem
+square, 2.75rem from 1024px, 0.5rem before the text. On a phone (520px and
+below), inside `@supports selector(:popover-open)`, a header with a rooms
+button or a title hides `.site-header__brand-text`, so the block alone leads
+the row; the link keeps its `aria-label`, and a browser without the Popover
+API keeps the text, since it has no rooms button.
+
+The theme toggle is a 2.75rem filled circle and the switcher a 2.75rem pill with
+2.25rem buttons, whose `::after` grows each to 44px (outward only, short of the
+toggle across the row's 0.5rem gap). Both take `--khe-header-switcher-bg` and
+`-border`; an app sets the border and the line under the header
+(`--khe-header-border`) transparent for the retk look, which this package leaves
+to colours. The demo line's divider is `--khe-header-demo-border`, so it can
+stay while the header's own rule goes.
 
 The footer's colours, border, font, sizes and weight are `--khe-footer-*`
 properties with defaults on `:where(.site-footer)` matching the header's

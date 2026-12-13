@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   type Icon,
+  type Mark,
   type Pairs,
   type SiteFooterBaseOptions,
   type SiteHeaderBaseOptions,
@@ -49,12 +50,25 @@ function IconSvg({ icon }: { icon: Icon }) {
   );
 }
 
+function MarkSvg({ mark }: { mark: Mark }) {
+  return (
+    <svg {...props(mark.attrs)}>
+      {mark.faces.map(({ className, d }) => (
+        <path key={className} className={className} d={d} />
+      ))}
+      {mark.letters.map(({ d, transform }) => (
+        <path key={d} className="site-header__mark-letter" d={d} transform={transform} />
+      ))}
+    </svg>
+  );
+}
+
 /**
  * The KHE site header. Controlled: the app owns the locale, its storage and the URL,
  * and passes the active one back in; the same for the theme, see `useThemeOverride`.
  */
 export function SiteHeader<Code extends string = string>(options: SiteHeaderProps<Code>) {
-  const { header, brand, rooms, slash, title, theme, switcher, demo, buttons } = prepareHeader(options, options.themeToggle?.dark === true);
+  const { header, brand, mark, rooms, slash, title, theme, switcher, demo, buttons } = prepareHeader(options, options.themeToggle?.dark === true);
   const { actions, themeToggle, activeLocale, onLocaleChange } = options;
   const Title = title?.tag;
 
@@ -62,8 +76,11 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
     <header {...props(header)}>
       <div className="site-header__inner">
         <a {...props(brand)}>
-          <span>KHE</span>
-          <span className="brand-mark__suffix">.ee</span>
+          <MarkSvg mark={mark} />
+          <span className="site-header__brand-text">
+            <span>KHE</span>
+            <span className="brand-mark__suffix">.ee</span>
+          </span>
         </a>
         {rooms ? (
           <>

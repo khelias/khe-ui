@@ -1,5 +1,5 @@
 import { type SiteHeaderBaseOptions, prepareHeader } from './core.js';
-import { escapeHtml, iconHtml, indented, tag } from './html.js';
+import { escapeHtml, iconHtml, indented, markHtml, tag } from './html.js';
 
 export type { Attrs, SiteHeaderContext, SiteHeaderDemo, SiteHeaderLocale, SiteHeaderPartAttrs, SiteHeaderProduct, SiteHeaderRooms } from './core.js';
 export { escapeHtml } from './html.js';
@@ -16,13 +16,14 @@ export interface SiteHeaderOptions<Code extends string = string> extends SiteHea
  * is a native popover.
  */
 export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions<Code>): string {
-  const { header, brand, rooms, slash, title, theme, switcher, demo, buttons } = prepareHeader(options);
+  const { header, brand, mark, rooms, slash, title, theme, switcher, demo, buttons } = prepareHeader(options);
   const link = demo?.link ? ` ${tag('a', demo.link.attrs)}${escapeHtml(demo.link.text)}</a>` : '';
   const lines = [
     tag('header', header),
     '  <div class="site-header__inner">',
     `    ${tag('a', brand)}`,
-    '      <span>KHE</span><span class="brand-mark__suffix">.ee</span>',
+    `      ${markHtml(mark)}`,
+    '      <span class="site-header__brand-text"><span>KHE</span><span class="brand-mark__suffix">.ee</span></span>',
     '    </a>',
     ...(rooms
       ? [

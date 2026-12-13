@@ -50,6 +50,15 @@ import { SiteHeader } from '@khelias/ui/react';
 />;
 ```
 
+## The mark
+
+The brand link leads with the KHE.ee mark, a red block with K, H and E on its
+faces, drawn inline in both renderers; its colours are the
+`--khe-header-mark-*` properties and the family leaves them at their defaults.
+For a page's tab icon or a share image the package ships the same drawing as
+a file: `@khelias/ui/mark.svg`. On a phone (520px and below) a header with a
+rooms menu or a title hides the "KHE.ee" text and shows the block alone.
+
 ## Theme toggle
 
 `themeToggle` adds a sun/moon button in front of the language switcher.

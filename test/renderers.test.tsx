@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { SiteHeader } from '../src/react.js';
@@ -173,6 +175,32 @@ describe('renderSiteHeader', () => {
       expect(() => renderSiteHeader({ ...base, context: { title: 'x' }, product: { root } })).toThrow(/product root/);
     }
     expect(() => renderSiteHeader({ ...base, rooms: games, product: { root: '/study/' } })).toThrow(/product without context/);
+  });
+
+  it('puts the mark and the text in the brand link, the mark first', () => {
+    const brand = parse(renderSiteHeader(fixtures['rooms only']!)).querySelector('a.site-header__brand')!;
+    expect([...brand.children].map((child) => `${child.localName}.${child.getAttribute('class')}`)).toEqual([
+      'svg.site-header__mark',
+      'span.site-header__brand-text',
+    ]);
+    const mark = brand.querySelector('svg')!;
+    expect(mark.getAttribute('viewBox')).toBe('0 0 160 160');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect(mark.getAttribute('focusable')).toBe('false');
+    expect(brand.querySelector('.site-header__brand-text')!.innerHTML).toBe('<span>KHE</span><span class="brand-mark__suffix">.ee</span>');
+    expect(brand.getAttribute('aria-label')).toBe('KHE avaleht');
+  });
+
+  // mark.svg is the standalone copy khe-sites serves as /logo.svg: its drawing is the header's.
+  it.each([
+    ['the string renderer', (options: SiteHeaderOptions) => renderSiteHeader(options)],
+    ['React', react],
+  ])('draws the same mark as mark.svg: %s', (_, render) => {
+    const file = parse(readFileSync(join(import.meta.dirname, '../src/mark.svg'), 'utf8')).querySelectorAll('path');
+    const header = parse(render(fixtures['rooms only']!)).querySelectorAll('.site-header__mark path');
+    expect(file).toHaveLength(6);
+    const drawn = (paths: NodeListOf<Element>) => [...paths].map((path) => [path.getAttribute('d'), path.getAttribute('transform')]);
+    expect(drawn(header)).toEqual(drawn(file));
   });
 
   it('nests the parts as the contract says', () => {

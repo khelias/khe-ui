@@ -72,6 +72,32 @@ const THEME_ICON = icon(
 const CHEVRON = icon('site-header__rooms-chevron', ['M6 9l6 6 6-6']);
 const CHECK = icon('site-header__room-check', ['M5 12.5l4.5 4.5L19 7']);
 
+/** The KHE.ee mark both renderers draw, the same drawing as `src/mark.svg` (a test holds the two together). */
+export interface Mark {
+  readonly attrs: Pairs;
+  readonly faces: readonly { readonly className: string; readonly d: string }[];
+  readonly letters: readonly { readonly d: string; readonly transform: string }[];
+}
+
+const MARK: Mark = {
+  attrs: [
+    ['class', 'site-header__mark'],
+    ['viewBox', '0 0 160 160'],
+    ['aria-hidden', 'true'],
+    ['focusable', 'false'],
+  ],
+  faces: [
+    { className: 'site-header__mark-top', d: 'M80 14L137.2 47L80 80L22.8 47Z' },
+    { className: 'site-header__mark-left', d: 'M22.8 47L80 80L80 146L22.8 113Z' },
+    { className: 'site-header__mark-right', d: 'M80 80L137.2 47L137.2 113L80 146Z' },
+  ],
+  letters: [
+    { d: 'M.3 .24V.76M.7 .24L.33 .5L.7 .76', transform: 'matrix(57.16 -33 57.16 33 22.84 47)' },
+    { d: 'M.3 .24V.76M.7 .24V.76M.3 .5H.7', transform: 'matrix(57.16 33 0 66 22.84 47)' },
+    { d: 'M.32 .24V.76M.32 .24H.7M.32 .5H.62M.32 .76H.7', transform: 'matrix(57.16 -33 0 66 80 80)' },
+  ],
+};
+
 // One header per page, so the list's id is fixed.
 const ROOMS_MENU_ID = 'khe-rooms';
 
@@ -247,6 +273,7 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
       ],
       attrs.brand,
     ),
+    mark: MARK,
     rooms: rooms && prepareRooms(rooms, attrs.rooms),
     // Only between a room and a title; hidden from assistive technology, which reads both anyway.
     slash: rooms && context ? ([['class', 'site-header__slash'], ['aria-hidden', 'true']] as Pairs) : undefined,

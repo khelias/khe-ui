@@ -71,6 +71,24 @@ describe('SiteHeader', () => {
     expect(button(root, 'en').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('draws the mark before the brand text without a React warning', () => {
+    const error = vi.spyOn(console, 'error');
+    try {
+      const root = mount(
+        <StrictMode>
+          <SiteHeader {...props} />
+        </StrictMode>,
+      );
+      const brand = root.querySelector('a.site-header__brand')!;
+      expect(brand.firstElementChild!.matches('svg.site-header__mark[viewBox="0 0 160 160"][aria-hidden="true"][focusable="false"]')).toBe(true);
+      expect(brand.querySelectorAll('svg path')).toHaveLength(6);
+      expect(brand.querySelector('svg + span.site-header__brand-text')!.textContent).toBe('KHE.ee');
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it('renders actions before the switcher, and a node as the title', () => {
     const html = renderToStaticMarkup(
       <SiteHeader {...props} context={{ title: <em>Rome</em> }} actions={<button type="button" className="add">+</button>} />,

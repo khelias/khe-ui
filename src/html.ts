@@ -1,4 +1,4 @@
-import type { Icon, Pairs } from './core.js';
+import type { Icon, Mark, Pairs } from './core.js';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' };
 
@@ -14,6 +14,17 @@ export function tag(name: string, pairs: Pairs = []): string {
 /** An icon on one line, closing tags written out as React writes them. */
 export function iconHtml({ attrs, paths }: Icon): string {
   return `${tag('svg', attrs)}${paths.map((d) => `${tag('path', [['d', d]])}</path>`).join('')}</svg>`;
+}
+
+/** The mark on one line, like an icon. */
+export function markHtml({ attrs, faces, letters }: Mark): string {
+  const path = (pairs: Pairs) => `${tag('path', pairs)}</path>`;
+  return (
+    tag('svg', attrs) +
+    faces.map(({ className, d }) => path([['class', className], ['d', d]])).join('') +
+    letters.map(({ d, transform }) => path([['class', 'site-header__mark-letter'], ['d', d], ['transform', transform]])).join('') +
+    '</svg>'
+  );
 }
 
 export function indented(component: string, lines: readonly string[], indent = ''): string {

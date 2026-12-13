@@ -250,7 +250,7 @@ describe('site-header.css', () => {
     expect(contrast(colour('--khe-header-text'), ground)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colour('--khe-header-text-muted'), ground)).toBeGreaterThanOrEqual(4.5);
     const line = rules(css).find((rule) => rule.selector === '.site-header__demo');
-    expect(line!.body).toMatch(/min-height: 2\.25rem;[\s\S]*padding: 0\.5rem 0;[\s\S]*border-top: 1px solid var\(--khe-header-border\);[\s\S]*background: var\(--khe-header-demo-bg\);/);
+    expect(line!.body).toMatch(/min-height: 2\.25rem;[\s\S]*padding: 0\.5rem 0;[\s\S]*border-top: 1px solid var\(--khe-header-demo-border\);[\s\S]*background: var\(--khe-header-demo-bg\);/);
     expect(line!.body).toMatch(/font-size: 0\.8125rem;/);
     expect(body('.site-header__demo-inner')).toMatch(/gap: 0\.625rem;/);
     expect(body('.site-header__demo-label')).toMatch(/flex-shrink: 0;[\s\S]*color: var\(--khe-header-text\);[\s\S]*font-weight: var\(--khe-header-title-weight\);/);
@@ -286,6 +286,50 @@ describe('site-header.css', () => {
     expect(rules(narrow).map((rule) => rule.selector)).toEqual([':where(:root:not([data-khe-view="product"])) :is(.site-header__title, .site-header__slash)']);
     expect(ACTION_HIDES_TITLE.startsWith(':where(:root:not([data-khe-view="product"])) ')).toBe(true);
     expect(specificity(hidden!.selector)).toBeGreaterThan(specificity('.site-header__rooms'));
+  });
+
+  it('draws the mark in tokens with the red defaults, over mark.svg\'s literals', () => {
+    const svg = readFileSync(new URL('../src/mark.svg', import.meta.url), 'utf8');
+    const fills = [...svg.matchAll(/<path d="([^"]+)" fill="(#[0-9a-f]{6})" stroke="\2"/g)];
+    expect(fills.map(([, , fill]) => fill)).toEqual(['#d12839', '#ab1c2c', '#7d1220']);
+    for (const [face, token] of [['top', 'mark-top'], ['left', 'mark-left'], ['right', 'mark-right']] as const) {
+      expect(defaults.get(`--khe-header-${token}`)).toBe(fills[['top', 'left', 'right'].indexOf(face)]![2]);
+      expect(body(`.site-header__mark-${face}`)).toContain(`fill: var(--khe-header-${token});`);
+      expect(body(`.site-header__mark-${face}`)).toContain(`stroke: var(--khe-header-${token});`);
+    }
+    expect(defaults.get('--khe-header-mark-ink')).toBe(/<g fill="none" stroke="(#[0-9a-f]{6})"/.exec(svg)![1]);
+    expect(body('.site-header__mark-letter')).toContain('stroke: var(--khe-header-mark-ink);');
+    // The red is Home's, light: the mark is the family's in every room.
+    expect(defaults.get('--khe-header-mark-top')).toBe(defaults.get('--khe-header-room-home'));
+  });
+
+  it('sizes the mark 2.75rem from 1024px, and keeps the brand link a 44px target', () => {
+    expect(body('.site-header__mark', mediaBlock('min-width: 1024px')).trim()).toBe('width: 2.75rem;\n    height: 2.75rem;');
+    expect(body('.site-header__brand')).toMatch(/min-width: 2\.75rem;[\s\S]*gap: 0\.5rem;/);
+  });
+
+  it('shows the block alone in a room\'s header on a phone, only where the rooms button shows', () => {
+    const block = /@supports selector\(:popover-open\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    const inner = /@media \(max-width: 520px\) \{([\s\S]*?)\n  \}/.exec(block)?.[1] ?? '';
+    expect(rules(inner).map((rule) => [rule.selector, rule.body.trim()])).toEqual([
+      ['.site-header:has(.site-header__rooms, .site-header__title) .site-header__brand-text', 'display: none;'],
+    ]);
+    // The same rule outside the @supports block would hide the text without a rooms button.
+    expect(rules(css.replace(block, '')).some((rule) => rule.selector.includes('__brand-text'))).toBe(false);
+  });
+
+  it('makes the theme toggle a 44px filled circle and the switcher a 44px pill with 36px buttons', () => {
+    expect(body('.site-header__theme')).toMatch(/width: 2\.75rem;[\s\S]*height: 2\.75rem;[\s\S]*border-radius: 50%;/);
+    expect(rules(css).some((rule) => rule.selector === '.site-header__theme::after')).toBe(false);
+    // 2 x 1px border + 2 x 0.1875rem padding + a 2.25rem button = 2.75rem.
+    expect(body('.language-switcher')).toMatch(/padding: 0\.1875rem;/);
+    expect(body('.language-switcher button')).toMatch(/min-width: 2\.25rem;\s*min-height: 2\.25rem;/);
+    // The button's area grows 4px up and down to 44px, and 8px outward at the ends only,
+    // short of the toggle across the 0.5rem gap.
+    expect(body('.language-switcher button::after')).toContain('inset: -4px 0;');
+    expect(body('.language-switcher button:first-child::after')).toContain('left: -8px;');
+    expect(body('.language-switcher button:last-child::after')).toContain('right: -8px;');
+    expect(body('.site-header__actions')).toMatch(/gap: 0\.5rem;/);
   });
 
   it('has no kicker any more', () => {

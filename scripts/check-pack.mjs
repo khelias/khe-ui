@@ -22,6 +22,7 @@ const expected = [
   'dist/design-lint/tailwind-v3-hex.js',
   'dist/html.d.ts',
   'dist/html.js',
+  'dist/mark.svg',
   'dist/react.d.ts',
   'dist/react.js',
   'dist/rooms.d.ts',

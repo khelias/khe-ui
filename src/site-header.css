@@ -156,23 +156,18 @@ html:has(.site-header--fixed) {
   flex-shrink: 0;
   width: 2.375rem;
   height: 2.375rem;
-  stroke-width: 7;
-  stroke-linejoin: round;
 }
 
 .site-header__mark-top {
   fill: var(--khe-header-mark-top);
-  stroke: var(--khe-header-mark-top);
 }
 
 .site-header__mark-left {
   fill: var(--khe-header-mark-left);
-  stroke: var(--khe-header-mark-left);
 }
 
 .site-header__mark-right {
   fill: var(--khe-header-mark-right);
-  stroke: var(--khe-header-mark-right);
 }
 
 .site-header__mark-letter {

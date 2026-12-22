@@ -45,8 +45,9 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   defaults at the top
 - `src/mark.svg` - the KHE.ee mark as a standalone file with literal
   colours, shipped as `@khelias/ui/mark.svg`; khe-sites' build copies it to
-  `/logo.svg`. The header draws the same block inline from `core.ts` (`MARK`),
-  and a test holds the two drawings together
+  `/logo.svg`, the tab icon, so its `viewBox` is cropped close to the block.
+  The header draws the same paths inline from `core.ts` (`MARK`) with their
+  margin, and a test holds the two drawings together
 - `src/site-header.ts` - `renderSiteHeader(options)`, no DOM
 - `src/site-footer.ts` - `renderSiteFooter(options)`, no DOM
 - `src/react.tsx` - `<SiteHeader>`, `<SiteFooter>` and
@@ -100,9 +101,9 @@ the tests and the consumers' checks:
 - `div.site-header__inner`
 - `a.site-header__brand.brand-mark` with `href`, `aria-label`, holding
   `svg.site-header__mark` (`viewBox="0 0 160 160"`, `aria-hidden="true"`,
-  `focusable="false"`; three face paths `site-header__mark-top`, `-left` and
-  `-right`, then three `site-header__mark-letter` paths, each with a
-  `transform`, the K, H and E) and `span.site-header__brand-text` holding
+  `focusable="false"`; three face paths `site-header__mark-left`
+  (running under the others), `-right` and `-top`, then three
+  `site-header__mark-letter` paths, each with a `transform`, the K, H and E) and `span.site-header__brand-text` holding
   `<span>KHE</span><span class="brand-mark__suffix">.ee</span>`
 - with `rooms`: `button.site-header__rooms` with `type="button"`,
   `popovertarget="khe-rooms"` (React writes `popoverTarget`),

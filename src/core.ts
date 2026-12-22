@@ -86,10 +86,12 @@ const MARK: Mark = {
     ['aria-hidden', 'true'],
     ['focusable', 'false'],
   ],
+  // A hexagon with its corners 66 from 80,80, its outline 3.5 further out and rounded by 3.5. The left face
+  // also runs under the other two, inside the outline, so no ground shows through where the faces meet.
   faces: [
-    { className: 'site-header__mark-top', d: 'M80 14L137.2 47L80 80L22.8 47Z' },
-    { className: 'site-header__mark-left', d: 'M22.8 47L80 80L80 146L22.8 113Z' },
-    { className: 'site-header__mark-right', d: 'M80 80L137.2 47L137.2 113L80 146Z' },
+    { className: 'site-header__mark-left', d: 'M80 149.5A3.5 3.5 0 0 1 78.25 149.03L21.05 116.03A3.5 3.5 0 0 1 19.3 113L19.3 47A3.5 3.5 0 0 1 19.77 45.25L140.23 45.25Z' },
+    { className: 'site-header__mark-right', d: 'M80 80L140.23 45.25A3.5 3.5 0 0 1 140.7 47L140.7 113A3.5 3.5 0 0 1 138.95 116.03L81.75 149.03A3.5 3.5 0 0 1 80 149.5Z' },
+    { className: 'site-header__mark-top', d: 'M80 80L19.77 45.25A3.5 3.5 0 0 1 21.05 43.97L78.25 10.97A3.5 3.5 0 0 1 81.75 10.97L138.95 43.97A3.5 3.5 0 0 1 140.23 45.25Z' },
   ],
   letters: [
     { d: 'M.3 .24V.76M.7 .24L.33 .5L.7 .76', transform: 'matrix(57.16 -33 57.16 33 22.84 47)' },

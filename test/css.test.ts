@@ -290,12 +290,14 @@ describe('site-header.css', () => {
 
   it('draws the mark in tokens with the red defaults, over mark.svg\'s literals', () => {
     const svg = readFileSync(new URL('../src/mark.svg', import.meta.url), 'utf8');
-    const fills = [...svg.matchAll(/<path d="([^"]+)" fill="(#[0-9a-f]{6})" stroke="\2"/g)];
-    expect(fills.map(([, , fill]) => fill)).toEqual(['#d12839', '#ab1c2c', '#7d1220']);
-    for (const [face, token] of [['top', 'mark-top'], ['left', 'mark-left'], ['right', 'mark-right']] as const) {
-      expect(defaults.get(`--khe-header-${token}`)).toBe(fills[['top', 'left', 'right'].indexOf(face)]![2]);
-      expect(body(`.site-header__mark-${face}`)).toContain(`fill: var(--khe-header-${token});`);
-      expect(body(`.site-header__mark-${face}`)).toContain(`stroke: var(--khe-header-${token});`);
+    const fills = [...svg.matchAll(/<path d="([^"]+)" fill="(#[0-9a-f]{6})"\/>/g)];
+    expect(fills.map(([, , fill]) => fill)).toEqual(['#ab1c2c', '#7d1220', '#d12839']);
+    // The right and top faces start at the block's centre, where all three meet.
+    expect(fills.slice(1).every(([, d]) => d!.startsWith('M80 80L'))).toBe(true);
+    // Fill only: a stroke of its own would push a face over its neighbours.
+    for (const [i, face] of ['left', 'right', 'top'].entries()) {
+      expect(defaults.get(`--khe-header-mark-${face}`)).toBe(fills[i]![2]);
+      expect(body(`.site-header__mark-${face}`)).toBe(`\n  fill: var(--khe-header-mark-${face});\n`);
     }
     expect(defaults.get('--khe-header-mark-ink')).toBe(/<g fill="none" stroke="(#[0-9a-f]{6})"/.exec(svg)![1]);
     expect(body('.site-header__mark-letter')).toContain('stroke: var(--khe-header-mark-ink);');

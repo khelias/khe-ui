@@ -292,10 +292,11 @@ change is a minor release.
 
 [docs/decisions/002](docs/decisions/002-release-through-trusted-publishing.md). In
 short: bump `version` in `package.json` (0.x until all four apps run the
-package, then 1.0.0), commit, `git tag v<version>`, push the commit; the
-tag push stays with the operator, since it publishes and cannot be undone (estate
-[ADR-023](https://github.com/khelias/khe-architecture/blob/main/decisions/023-agent-pushes-where-its-session-allows.md);
-the commit gate refuses it from the agent). After the tag push,
+package, then 1.0.0), commit, push the commit, and once CI on `main` is
+green `git tag v<version>` and push that tag by name. The agent does this
+itself where its session may push (estate
+[ADR-023](https://github.com/khelias/khe-architecture/blob/main/decisions/023-agent-pushes-where-its-session-allows.md)).
+A published version cannot be taken back. After the tag push,
 `gh release create <tag> --verify-tag --generate-notes` adds the tag's
 GitHub release with generated notes.
 `release.yml` checks, refuses a tag that does not match the version,

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ROOM_IDS } from '../src/rooms.js';
-import { ACTION_HIDES_TITLE, TITLE_WITHOUT_ACTION } from './selectors.js';
+import { MENU_ROOMS, ROOM_IDS } from '../src/rooms.js';
 
 const read = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 const css = read('site-header.css');
@@ -79,7 +78,6 @@ const HOME_HIDDEN = ':root:not([data-khe-view="product"]) .site-footer__home,\n:
 
 const LITERAL_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|color-mix)\(/i;
 
-const ROOM_DOTS = ROOM_IDS.map((id) => `--khe-header-room-${id}`);
 // The family paper and surface of each theme, from khe-sites' DESIGN.md: the grounds
 // a consumer puts the menu on.
 const FAMILY_GROUNDS = {
@@ -165,15 +163,8 @@ describe('site-header.css', () => {
     expect(specificity(':root[data-theme="dark"] .site-header__theme-icon')).toBe(300);
   });
 
-  it('colours the dot of every room', () => {
-    for (const id of ROOM_IDS) {
-      const dot = rules(css).find((rule) => rule.selector === `.site-header__room[data-khe-room="${id}"] > .site-header__room-dot`);
-      expect(dot?.body, id).toContain(`var(--khe-header-room-${id})`);
-    }
-  });
-
-  it('has the menu tokens and the light dots in the defaults block', () => {
-    for (const name of ['--khe-header-menu-radius', '--khe-header-menu-bg', '--khe-header-menu-border', '--khe-header-menu-shadow', '--khe-header-menu-current-bg', ...ROOM_DOTS]) {
+  it('has the menu tokens in the defaults block', () => {
+    for (const name of ['--khe-header-menu-radius', '--khe-header-menu-bg', '--khe-header-menu-border', '--khe-header-menu-shadow', '--khe-header-menu-current-bg']) {
       expect(defaults.has(name), name).toBe(true);
     }
   });
@@ -186,8 +177,8 @@ describe('site-header.css', () => {
     }
   });
 
-  it.each(THEMES)('gives every %s dot, the .ee and focus at least 3:1 on the family paper and surface', (theme) => {
-    for (const name of [...ROOM_DOTS, '--khe-header-suffix', '--khe-header-focus']) {
+  it.each(THEMES)('gives the .ee and focus at least 3:1 on the family paper and surface', (theme) => {
+    for (const name of ['--khe-header-suffix', '--khe-header-focus']) {
       for (const ground of ['paper', 'surface'] as const) {
         expect(contrast(colour(name, theme), hex(FAMILY_GROUNDS[theme][ground])), `${name} on ${theme} ${ground}`).toBeGreaterThanOrEqual(3);
       }
@@ -199,13 +190,12 @@ describe('site-header.css', () => {
     expect(colour('--khe-header-menu-bg', theme)).toEqual(hex(FAMILY_GROUNDS[theme].surface));
   });
 
-  it('hides the button, the list and the slash without the Popover API', () => {
+  it('hides the button and the menu without the Popover API', () => {
     const block = /@supports not selector\(:popover-open\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
     const [rule] = rules(block);
     expect(rule!.selector.split(',').map((selector) => selector.trim())).toEqual([
       '.site-header__rooms',
       '.site-header__rooms-menu',
-      '.site-header__slash',
     ]);
     expect(rule!.body.trim()).toBe('display: none;');
   });
@@ -227,29 +217,27 @@ describe('site-header.css', () => {
     expect(list!.body).toMatch(/margin: 0;[\s\S]*padding: 0;[\s\S]*list-style: none;/);
   });
 
-  it('hides the title and the slash beside an app\'s action at 520px and below', () => {
-    const block = mediaBlock('max-width: 520px');
-    const rule = rules(block).find((candidate) => candidate.selector.includes(':has(.site-header__actions'));
-    expect(rule!.selector).toBe(ACTION_HIDES_TITLE);
-    expect(rule!.body.trim()).toBe('display: none;');
+  it('lets the name ellipsize down to the logo, and keeps the rooms button 44px', () => {
+    expect(body('.site-header__title')).toMatch(/flex: 0 1 auto;\s*min-width: 1\.3em;/);
+    expect(body('.site-header__logo')).toMatch(/flex-shrink: 0;\s*width: 1\.3em;\s*height: 1\.3em;/);
+    expect(body('.site-header__title-text')).toMatch(/min-width: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;\s*white-space: nowrap;/);
+    expect(body('.site-header__rooms')).toMatch(/flex-shrink: 0;\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;/);
   });
 
-  it('hides the room\'s name beside an app\'s title above 360px and up to 520px, and keeps the button 44px', () => {
-    const block = mediaBlock('360px < width <= 520px');
-    expect(rules(block).map((rule) => [rule.selector, rule.body.trim()])).toEqual([
-      [`${TITLE_WITHOUT_ACTION} .site-header__rooms-name`, 'display: none;'],
-      [`${TITLE_WITHOUT_ACTION} .site-header__rooms`, 'min-width: 2.75rem;\n    justify-content: center;\n    margin-inline: -0.5rem -0.875rem;'],
-    ]);
-    expect(rules(css).find((rule) => rule.selector === '.site-header__rooms')!.body).toMatch(/min-height: 2\.75rem;/);
-    const narrowest = mediaBlock('max-width: 360px');
-    expect(rules(narrowest).map((rule) => [rule.selector, rule.body.trim()])).toEqual([
-      [':where(:root:not([data-khe-view="product"])) :is(.site-header__title, .site-header__slash)', 'display: none;'],
-    ]);
-  });
-
-  it('keeps every room item a 44px target', () => {
-    const item = rules(css).find((rule) => rule.selector === '.site-header__room');
-    expect(item!.body).toMatch(/min-height: 2\.75rem;/);
+  // A package file the CSS names and does not ship would be a hole in the header of every site.
+  it('draws a logo for every room but the front page, and a box for every room of the menu, from files beside it', () => {
+    const picture = (selector: string) => /background-image: url\('\.\/([a-z./-]+)'\);/.exec(body(selector))?.[1];
+    for (const id of ROOM_IDS) {
+      if (id === 'home') continue;
+      expect(picture(`.site-header__logo[data-khe-logo="${id}"]`)).toBe(`menu/${id}.svg`);
+      expect(readFileSync(new URL(`../src/menu/${id}.svg`, import.meta.url), 'utf8')).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (\d+) \1"/);
+    }
+    for (const { id } of MENU_ROOMS) {
+      const file = picture(`.site-header__room[data-khe-room="${id}"] > .site-header__room-box`);
+      // The build puts the mark beside the boxes, so a site copies one folder.
+      expect(file).toBe(id === 'home' ? 'menu/home.svg' : `menu/${id}.webp`);
+      if (id !== 'home') expect(readFileSync(new URL(`../src/${file!}`, import.meta.url)).length).toBeLessThan(16_000);
+    }
   });
 
   it('lays the demo line out on the row\'s gutters, in the header\'s own values', () => {
@@ -270,11 +258,11 @@ describe('site-header.css', () => {
     expect(padding('.site-header__demo-inner', narrow)).toEqual(padding('.site-header__inner', narrow));
   });
 
-  it('hides the mark, the rooms, the slash and the demo line in the product view, and keeps the title', () => {
+  it('hides the mark, the rooms and the demo line in the product view, and keeps the logo and the name', () => {
     const view = rules(css).filter((rule) => rule.selector.includes('[data-khe-view="product"]') && !rule.selector.includes(':not('));
     const hidden = view.find((rule) => rule.body.trim() === 'display: none;');
     expect(hidden!.selector).toBe(
-      ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__slash, .site-header__demo)',
+      ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo)',
     );
     // The title leads the row in the mark's place, so it takes the mark's type at both widths.
     const title = ':root[data-khe-view="product"] .site-header__title';
@@ -285,10 +273,6 @@ describe('site-header.css', () => {
     const wide = mediaBlock('min-width: 1024px');
     expect(body(title, wide).trim()).toBe('font-size: 2.25rem;');
     expect(body('.site-header__brand', wide).trim()).toBe('font-size: 2.25rem;');
-    // The narrow rules that hide the title make room for the mark and the room, so the frame alone has them.
-    const narrow = mediaBlock('max-width: 360px');
-    expect(rules(narrow).map((rule) => rule.selector)).toEqual([':where(:root:not([data-khe-view="product"])) :is(.site-header__title, .site-header__slash)']);
-    expect(ACTION_HIDES_TITLE.startsWith(':where(:root:not([data-khe-view="product"])) ')).toBe(true);
     expect(specificity(hidden!.selector)).toBeGreaterThan(specificity('.site-header__rooms'));
   });
 
@@ -306,7 +290,7 @@ describe('site-header.css', () => {
     expect(defaults.get('--khe-header-mark-ink')).toBe(/<g fill="none" stroke="(#[0-9a-f]{6})"/.exec(svg)![1]);
     expect(body('.site-header__mark-letter')).toContain('stroke: var(--khe-header-mark-ink);');
     // The red is Home's, light: the mark is the family's in every room.
-    expect(defaults.get('--khe-header-mark-top')).toBe(defaults.get('--khe-header-room-home'));
+    expect(defaults.get('--khe-header-mark-top')).toBe(defaults.get('--khe-header-suffix'));
   });
 
   it('sizes the mark 2.75rem from 1024px, and keeps the brand link a 44px target', () => {

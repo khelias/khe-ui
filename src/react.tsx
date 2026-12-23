@@ -68,7 +68,7 @@ function MarkSvg({ mark }: { mark: Mark }) {
  * and passes the active one back in; the same for the theme, see `useThemeOverride`.
  */
 export function SiteHeader<Code extends string = string>(options: SiteHeaderProps<Code>) {
-  const { header, brand, mark, rooms, slash, title, theme, switcher, demo, buttons } = prepareHeader(options, options.themeToggle?.dark === true);
+  const { header, brand, mark, rooms, title, theme, switcher, demo, buttons } = prepareHeader(options, options.themeToggle?.dark === true);
   const { actions, themeToggle, activeLocale, onLocaleChange } = options;
   const Title = title?.tag;
 
@@ -85,7 +85,6 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
         {rooms ? (
           <>
             <button {...props(rooms.button)}>
-              <span className="site-header__rooms-name">{rooms.name}</span>
               <IconSvg icon={rooms.chevron} />
             </button>
             <nav {...props(rooms.menu)}>
@@ -93,10 +92,10 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
                 {rooms.items.map((item) => (
                   <li key={item.id} className="site-header__rooms-item">
                     <a {...props(item.attrs)}>
-                      <span className="site-header__room-dot" aria-hidden="true" />
+                      <span className="site-header__room-box" aria-hidden="true">
+                        {item.logo ? <span {...props(item.logo)} /> : null}
+                      </span>
                       <span className="site-header__room-name">{item.name}</span>
-                      <span className="site-header__room-note">{item.note}</span>
-                      {item.check ? <IconSvg icon={item.check} /> : null}
                     </a>
                   </li>
                 ))}
@@ -104,8 +103,12 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
             </nav>
           </>
         ) : null}
-        {slash ? <span {...props(slash)}>/</span> : null}
-        {title && Title ? <Title {...props(title.attrs)}>{title.node}</Title> : null}
+        {title && Title ? (
+          <Title {...props(title.attrs)}>
+            {title.logo ? <span {...props(title.logo)} /> : null}
+            <span {...props(title.text)}>{title.name}</span>
+          </Title>
+        ) : null}
         <div className="site-header__actions">
           {actions}
           {theme ? (

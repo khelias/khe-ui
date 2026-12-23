@@ -1,6 +1,6 @@
-# ADR-004: The rooms menu is a native popover with its room data in a standalone module; the package sets the dark dot values
+# ADR-004: The rooms menu is a native popover with its room data in a standalone module; the package sets the dark values
 
-- **Status:** Accepted (2026-11-23; originally 2026-10-20)
+- **Status:** Accepted (2026-12-23; originally 2026-10-20)
 - **Supersedes:** [ADR-003](003-theme-toggle-and-footer.md)
 - **Related:** [ADR-001](001-light-dom-markup-and-custom-properties.md), [estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md) (points 4, 6 and 7)
 
@@ -66,16 +66,22 @@ the points that stand.
    `popovertarget` and a `nav` with `popover`. The browser opens and closes
    it, moves focus back to the button on Escape and closes it on a click
    outside, so the string renderer stays free of behaviour and React needs
-   no state. The items are plain links in a list, not `role="menu"`.
+   no state. The items are plain links in a list, not `role="menu"`. Each is
+   its room's box from khe.ee's front page with the app's logo in the corner
+   (amended 2026-12-23, 0.16.0: a visitor knows the box they pressed, not a
+   dot), a CSS background, so a closed menu requests none of them.
 9. **The room data is the standalone module `@khelias/ui/rooms`:** the
-   rooms in order, their names and notes in Estonian and English, their
+   rooms in order, which of them the menu shows, their names and notes in Estonian and English, their
    public addresses, and `setRoomsLocale` for a page that switches
    language without re-rendering. It imports nothing and touches no DOM at
    load, so khe-sites can serve `dist/rooms.js` as it serves
    `dist/theme.js`.
-10. **The kicker leaves the header.** The room button names the room and
-    an app's name follows it after a slash, so the kicker has nothing left
-    to say. Removing it breaks the options and the markup, hence 0.3.0.
+10. **The header names the page once.** The menu's button is a chevron
+    beside the mark, and after it come the page's logo and its name, the same
+    on every page (amended 2026-12-23, 0.16.0). Before that the button named
+    the room and an app's name followed after a slash, which read "Mängud /
+    AI Seiklus" on a desktop and lost one of the two on a phone; before 0.3.0
+    a kicker named the room.
 
 ## Alternatives considered
 
@@ -100,7 +106,7 @@ the points that stand.
 
 ## Consequences
 
-- A browser without the Popover API gets no button, no slash and no list;
+- A browser without the Popover API gets no button and no menu;
   the mark still leads home.
 - One header per page: the list's `id` is fixed.
 - A page with the toggle needs the inline script and either

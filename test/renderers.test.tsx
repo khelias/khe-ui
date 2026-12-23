@@ -23,6 +23,7 @@ const fixtures: Record<string, SiteHeaderOptions> = {
   'no rooms (landing)': base,
   'title only': { ...base, context: { title: 'Mängud' } },
   'rooms only': { ...base, rooms: games },
+  'the front page\'s room': { ...base, rooms: { current: 'home', locale: 'et' } },
   'rooms and a title': { ...base, rooms: games, context: { title: 'Tarkade mängud' } },
   'rooms and a linked title': { ...base, rooms: games, context: { title: 'Tarkade mängud', href: '/study/?lang=et' } },
   'currentHref relative': { ...base, activeLocale: 'en', rooms: { current: 'trips', locale: 'en', currentHref: '/' }, context: { title: 'All trips' } },
@@ -98,20 +99,23 @@ describe('renderSiteHeader', () => {
     expect(html).toContain('<span>KHE</span><span class="brand-mark__suffix">.ee</span>');
     expect(html).toContain(
       '<button class="site-header__rooms" type="button" popovertarget="khe-rooms" data-khe-room="server" aria-label="Koduserver, Toad" data-i18n-aria="headerRooms">' +
-        '<span class="site-header__rooms-name">Koduserver</span>' +
         '<svg class="site-header__rooms-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>',
     );
     expect(html).toContain('<nav class="site-header__rooms-menu" id="khe-rooms" popover="" aria-label="Toad">');
     expect(html).toContain(
-      '<li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="home" href="https://khe.ee/?lang=et" aria-label="Kodu, Avaleht">' +
-        '<span class="site-header__room-dot" aria-hidden="true"></span>' +
-        '<span class="site-header__room-name">Kodu</span><span class="site-header__room-note">Avaleht</span></a></li>',
+      '<li class="site-header__rooms-item"><a class="site-header__room" data-khe-room="house" href="https://khe.ee/ha/?lang=et" aria-label="Koduautomaatika, Maja juhtimine, demo">' +
+        '<span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="house" aria-hidden="true"></span></span>' +
+        '<span class="site-header__room-name">Koduautomaatika</span></a></li>',
     );
+    // The front page's box is the mark, which needs no logo.
+    expect(html).toContain('<span class="site-header__room-box" aria-hidden="true"></span><span class="site-header__room-name">Avaleht</span>');
     expect(html).toContain(
       '<a class="site-header__room" data-khe-room="server" href="https://khe.ee/architecture/?lang=et" aria-label="Koduserver, Kuidas see kõik töötab" aria-current="true">',
     );
-    expect(html).toContain('<span class="site-header__slash" aria-hidden="true">/</span>');
-    expect(html).toContain('<a class="site-header__title" href="/architecture/" data-i18n="headerDecision" lang="en">Otsus</a>');
+    expect(html).toContain(
+      '<a class="site-header__title" href="/architecture/"><span class="site-header__logo" data-khe-logo="server" aria-hidden="true"></span>' +
+        '<span class="site-header__title-text" data-i18n="headerDecision" lang="en">Otsus</span></a>',
+    );
     expect(html).toContain(
       '<button class="site-header__theme" type="button" aria-label="Dark &quot;theme&quot; &amp; &lt;more&gt;" aria-pressed="false" data-i18n-aria="headerTheme">',
     );
@@ -174,7 +178,8 @@ describe('renderSiteHeader', () => {
     for (const root of ['/stories', 'stories/', '/a/b/', '/"x"/']) {
       expect(() => renderSiteHeader({ ...base, context: { title: 'x' }, product: { root } })).toThrow(/product root/);
     }
-    expect(() => renderSiteHeader({ ...base, rooms: games, product: { root: '/study/' } })).toThrow(/product without context/);
+    expect(() => renderSiteHeader({ ...base, product: { root: '/study/' } })).toThrow(/product without a title/);
+    expect(() => renderSiteHeader({ ...base, rooms: { current: 'home', locale: 'et' }, product: { root: '/study/' } })).toThrow(/product without a title/);
   });
 
   it('puts the mark and the text in the brand link, the mark first', () => {
@@ -210,12 +215,12 @@ describe('renderSiteHeader', () => {
       'a.site-header__brand brand-mark',
       'button.site-header__rooms',
       'nav.site-header__rooms-menu',
-      'span.site-header__slash',
       'strong.site-header__title',
       'div.site-header__actions',
     ]);
-    expect(doc.querySelectorAll('nav.site-header__rooms-menu > ul > li.site-header__rooms-item > a.site-header__room')).toHaveLength(7);
-    expect(doc.querySelector('.site-header__rooms > .site-header__rooms-name:first-child + svg.site-header__rooms-chevron:last-child')).not.toBeNull();
+    expect(doc.querySelectorAll('nav.site-header__rooms-menu > ul > li.site-header__rooms-item > a.site-header__room')).toHaveLength(9);
+    expect(doc.querySelector('.site-header__rooms > svg.site-header__rooms-chevron:only-child')).not.toBeNull();
+    expect(doc.querySelector('.site-header__title > .site-header__logo:first-child + .site-header__title-text:last-child')).not.toBeNull();
     expect(doc.querySelectorAll('.site-header__actions > div.language-switcher[role="group"] > button[type="button"]')).toHaveLength(2);
     expect(doc.querySelector('.site-header__theme')).toBeNull();
   });
@@ -236,7 +241,7 @@ describe('renderSiteHeader', () => {
     expect(html).toContain('href="/?a=1&amp;b=&quot;2&quot;"');
     expect(html).toContain('aria-label="Home &amp; &lt;away&gt;"');
     expect(html).toContain('aria-label="Lang &quot;x&quot; &amp; &#x27;y&#x27;"');
-    expect(html).toContain('<strong class="site-header__title">Say &quot;hi&quot; &lt;script&gt;</strong>');
+    expect(html).toContain('<span class="site-header__title-text">Say &quot;hi&quot; &lt;script&gt;</span></strong>');
     expect(html).toContain('>&lt;ET&gt;</button>');
     expect(html).toContain('>E&amp;N</button>');
     expect(html).not.toMatch(/<(b|script)>/);
@@ -255,18 +260,27 @@ describe('renderSiteHeader', () => {
     expect(pressed('en')).toEqual(['false', 'true']);
   });
 
-  it('makes the title a link only with an href', () => {
-    expect(renderSiteHeader(fixtures['rooms and a title']!)).toContain('<strong class="site-header__title">Tarkade mängud</strong>');
-    expect(renderSiteHeader(fixtures['rooms and a linked title']!)).toContain('<a class="site-header__title" href="/study/?lang=et">Tarkade mängud</a>');
-  });
-
-  it('puts the slash only between a room and a title, and draws no kicker', () => {
-    const slash = (options: SiteHeaderOptions) => parse(renderSiteHeader(options)).querySelector('.site-header__slash');
-    expect(slash(fixtures['rooms and a title']!)).not.toBeNull();
-    expect(slash(fixtures['rooms only']!)).toBeNull();
-    expect(slash(fixtures['title only']!)).toBeNull();
-    expect(slash(fixtures['no rooms (landing)']!)).toBeNull();
-    for (const options of Object.values(fixtures)) expect(renderSiteHeader(options)).not.toMatch(/kicker|site-header__context/);
+  it('names the page by its room, with the room\'s logo, and by its context where it has one', () => {
+    const title = (options: SiteHeaderOptions) => parse(renderSiteHeader(options)).querySelector('.site-header__title');
+    const own = title(fixtures['rooms only']!)!;
+    expect(own.outerHTML).toBe(
+      '<a class="site-header__title" data-khe-room="games" href="https://games.khe.ee/?lang=et"><span class="site-header__logo" data-khe-logo="games" aria-hidden="true"></span>' +
+        '<span class="site-header__title-text">Mängud</span></a>',
+    );
+    const named = title(fixtures['rooms and a title']!)!;
+    expect(named.localName).toBe('strong');
+    expect(named.hasAttribute('data-khe-room')).toBe(false);
+    expect(named.querySelector('.site-header__logo')!.getAttribute('data-khe-logo')).toBe('games');
+    expect(named.textContent).toBe('Tarkade mängud');
+    expect(title(fixtures['rooms and a linked title']!)!.getAttribute('href')).toBe('/study/?lang=et');
+    // Its own root, where an app gave one.
+    const root = title({ ...base, rooms: { current: 'trips', locale: 'et', currentHref: '/' } })!;
+    expect([root.getAttribute('href'), root.hasAttribute('data-khe-room-own')]).toEqual(['/', true]);
+    // No rooms, no logo; the front page and a header without rooms have no name.
+    expect(title(fixtures['title only']!)!.querySelector('.site-header__logo')).toBeNull();
+    expect(title(fixtures['the front page\'s room']!)).toBeNull();
+    expect(title(fixtures['no rooms (landing)']!)).toBeNull();
+    for (const options of Object.values(fixtures)) expect(renderSiteHeader(options)).not.toMatch(/kicker|site-header__(?:context|slash|rooms-name|room-dot|room-note|room-check)/);
   });
 
   it('shows no rooms button or list without rooms', () => {
@@ -274,42 +288,35 @@ describe('renderSiteHeader', () => {
     expect(doc.querySelector('.site-header__rooms, .site-header__rooms-menu, [popover]')).toBeNull();
   });
 
-  it('lists every room in order, with the current one marked and checked', () => {
-    const doc = parse(renderSiteHeader(fixtures['rooms and a title']!));
+  it('shows the front page\'s boxes and the front page in order, with the current one marked', () => {
+    const doc = parse(renderSiteHeader({ ...base, rooms: { current: 'adventure', locale: 'et' } }));
     const items = [...doc.querySelectorAll('a.site-header__room')];
-    expect(items.map((item) => item.getAttribute('data-khe-room'))).toEqual(['home', 'house', 'workshop', 'stories', 'trips', 'server', 'games']);
-    expect(items.map((item) => item.getAttribute('href'))).toEqual([
-      'https://khe.ee/?lang=et',
-      'https://khe.ee/ha/?lang=et',
-      'https://khe.ee/workshop/?lang=et',
-      'https://khe.ee/stories/?lang=et',
-      'https://khe.ee/trips/?lang=et',
-      'https://khe.ee/architecture/?lang=et',
-      'https://games.khe.ee/?lang=et',
+    expect(items.map((item) => [item.getAttribute('data-khe-room'), item.getAttribute('href'), item.getAttribute('aria-label')])).toEqual([
+      ['house', 'https://khe.ee/ha/?lang=et', 'Koduautomaatika, Maja juhtimine, demo'],
+      ['workshop', 'https://khe.ee/workshop/?lang=et', 'Töökoda, Detailid, mida ise kavandame ja prindime'],
+      ['stories', 'https://khe.ee/stories/?lang=et', 'Unejänku, Unejutud, ette loetud'],
+      ['trips', 'https://khe.ee/trips/?lang=et', 'Retk, Pere reisid, demo'],
+      ['study', 'https://games.khe.ee/study/?lang=et', 'Nupukas, Õppemängud lastele'],
+      ['adventure', 'https://games.khe.ee/adventure/?lang=et', 'AI Seiklus, Seltskonnamäng'],
+      ['server', 'https://khe.ee/architecture/?lang=et', 'Koduserver, Kuidas see kõik töötab'],
+      ['agents', 'https://khe.ee/agents/?lang=et', 'Agendid, Kuidas seda kõike ehitatakse'],
+      ['home', 'https://khe.ee/?lang=et', 'Avaleht, khe.ee'],
     ]);
-    expect(items.filter((item) => item.hasAttribute('aria-current')).map((item) => item.getAttribute('data-khe-room'))).toEqual(['games']);
-    expect(items.filter((item) => item.querySelector('svg.site-header__room-check')).map((item) => item.getAttribute('data-khe-room'))).toEqual(['games']);
-    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('Mängud, Toad');
-    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual([
-      'Kodu, Avaleht',
-      'Koduautomaatika, Maja juhtimine, demo',
-      'Töökoda, Detailid, mida ise kavandame ja prindime',
-      'Jutud, Unejutud, ette loetud',
-      'retk, Pere reisid, demo',
-      'Koduserver, Kuidas see kõik töötab',
-      'Mängud, Õppemängud ja AI Seiklus',
-    ]);
-    // The labels carry the commas; the text holds the visible words only.
-    expect(doc.querySelector('.site-header__rooms')!.textContent).toBe('Mängud');
-    expect(items[0]!.textContent).toBe('KoduAvaleht');
+    const current = (html: ParentNode) => [...html.querySelectorAll('[aria-current]')].map((item) => item.getAttribute('data-khe-room'));
+    expect(current(doc)).toEqual(['adventure']);
+    // The games hub has no box, so its header marks none.
+    expect(current(parse(renderSiteHeader(fixtures['rooms only']!)))).toEqual([]);
+    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('AI Seiklus, Toad');
+    expect(doc.querySelector('.site-header__rooms')!.textContent).toBe('');
+    expect(items[0]!.textContent).toBe('Koduautomaatika');
   });
 
   it('names the rooms in the rooms locale, not the switcher', () => {
     const doc = parse(renderSiteHeader({ ...base, rooms: { current: 'house', locale: 'en' } }));
     expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('Home automation, Rooms');
-    expect(doc.querySelector('a.site-header__room')!.getAttribute('aria-label')).toBe('Home, The front page');
+    expect(doc.querySelector('a.site-header__room')!.getAttribute('aria-label')).toBe('Home automation, Running the house, a demo');
     expect(doc.querySelector('.site-header__rooms-menu')!.getAttribute('aria-label')).toBe('Rooms');
-    expect(doc.querySelector('a.site-header__room')!.getAttribute('href')).toBe('https://khe.ee/?lang=en');
+    expect(doc.querySelector('a.site-header__room')!.getAttribute('href')).toBe('https://khe.ee/ha/?lang=en');
   });
 
   it('gives the current room the currentHref as given, and marks it as the app\'s own', () => {

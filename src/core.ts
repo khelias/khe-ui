@@ -1,4 +1,4 @@
-import { ROOMS, ROOMS_LABEL, type RoomId, type RoomLocale, checkedRoomLocale, hrefWithLang, roomById, roomItemName, roomsButtonName } from './rooms.js';
+import { MENU_ROOMS, ROOMS_LABEL, type Room, type RoomId, type RoomLocale, checkedRoomLocale, hrefWithLang, roomById, roomItemName, roomsButtonName } from './rooms.js';
 import { checkedProductRoot } from './view.js';
 
 /** Extra attributes for one part of a component, rendered after the part's own. */
@@ -70,7 +70,6 @@ const THEME_ICON = icon(
   '0 0 20 20',
 );
 const CHEVRON = icon('site-header__rooms-chevron', ['M6 9l6 6 6-6']);
-const CHECK = icon('site-header__room-check', ['M5 12.5l4.5 4.5L19 7']);
 
 /** The KHE.ee mark both renderers draw, the same drawing as `src/mark.svg` (a test holds the two together). */
 export interface Mark {
@@ -113,16 +112,19 @@ export interface SiteHeaderLocale<Code extends string = string> {
 }
 
 export interface SiteHeaderContext<Node> {
-  /** The app's name, after the room and a slash. */
+  /** The app's name, in place of the room's own. */
   readonly title: Node;
   /** Makes the title a link. */
   readonly href?: string;
 }
 
-/** The rooms menu (estate ADR-035 point 6): the current room's button and the list of every room. */
+/**
+ * The rooms menu (estate ADR-035 point 6): its button and a box per room. After the button comes
+ * the current room's logo and, unless `context` names it, its name; the front page has neither.
+ */
 export interface SiteHeaderRooms {
   readonly current: RoomId;
-  /** The language of the room names and notes, and the `lang` of their hrefs. */
+  /** The language of the room names, and the `lang` of their hrefs. */
   readonly locale: RoomLocale;
   /** Replaces the current room's href as given, e.g. the trip atlas's own root. */
   readonly currentHref?: string;
@@ -151,6 +153,7 @@ export interface SiteHeaderPartAttrs {
   readonly brand?: Attrs;
   /** The rooms button. */
   readonly rooms?: Attrs;
+  /** The name after the button. */
   readonly title?: Attrs;
   readonly theme?: Attrs;
   readonly switcher?: Attrs;
@@ -188,6 +191,22 @@ export interface SiteHeaderBaseOptions<Node, Code extends string = string> {
 
 const HEADER_PARTS = ['brand', 'rooms', 'title', 'theme', 'switcher', 'demoLabel', 'demoText', 'demoLink'] as const;
 
+const logoAttrs = (room: RoomId): Pairs => [
+  ['class', 'site-header__logo'],
+  ['data-khe-logo', room],
+  ['aria-hidden', 'true'],
+];
+
+/** A link to a room, where the app may lead the current one to its own address; setRoomsLocale reads both marks. */
+function roomLink({ current, currentHref, locale }: SiteHeaderRooms, room: Room): Pairs {
+  const own = room.id === current ? currentHref : undefined;
+  return [
+    ['data-khe-room', room.id],
+    ['href', own === undefined ? hrefWithLang(room, checkedRoomLocale(locale)) : checkedHref('site-header', 'rooms.currentHref', own)],
+    ...(own === undefined ? [] : [['data-khe-room-own', ''] as const]),
+  ];
+}
+
 function prepareRooms(rooms: SiteHeaderRooms, attrs: Attrs | undefined) {
   const current = roomById(rooms.current);
   const locale = checkedRoomLocale(rooms.locale);
@@ -204,7 +223,6 @@ function prepareRooms(rooms: SiteHeaderRooms, attrs: Attrs | undefined) {
       ],
       attrs,
     ),
-    name: current.name[locale],
     chevron: CHEVRON,
     menu: [
       ['class', 'site-header__rooms-menu'],
@@ -212,23 +230,18 @@ function prepareRooms(rooms: SiteHeaderRooms, attrs: Attrs | undefined) {
       ['popover', ''],
       ['aria-label', ROOMS_LABEL[locale]],
     ] as Pairs,
-    items: ROOMS.map((room) => {
-      const isCurrent = room.id === current.id;
-      const own = isCurrent ? rooms.currentHref : undefined;
-      const href = own === undefined ? hrefWithLang(room, locale) : checkedHref('site-header', 'rooms.currentHref', own);
+    items: MENU_ROOMS.map((room) => {
       return {
         id: room.id,
         attrs: [
           ['class', 'site-header__room'],
-          ['data-khe-room', room.id],
-          ['href', href],
-          ...(own === undefined ? [] : [['data-khe-room-own', ''] as const]),
+          ...roomLink(rooms, room),
           ['aria-label', roomItemName(room, locale)],
-          ...(isCurrent ? [['aria-current', 'true'] as const] : []),
+          ...(room.id === current.id ? [['aria-current', 'true'] as const] : []),
         ] as Pairs,
         name: room.name[locale],
-        note: room.note[locale],
-        check: isCurrent ? CHECK : undefined,
+        // The front page's box is the mark itself, which needs no logo.
+        logo: room.id === 'home' ? undefined : logoAttrs(room.id),
       };
     }),
   };
@@ -252,15 +265,22 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
   if (attrs.theme && !themeToggle) throw new TypeError('site-header: attrs.theme without themeToggle');
   if (attrs.rooms && !rooms) throw new TypeError('site-header: attrs.rooms without rooms');
   if (demo && !rooms) throw new TypeError('site-header: demo without rooms');
+  // The front page has no name of its own beside the mark.
+  const room = rooms && rooms.current !== 'home' ? roomById(rooms.current) : undefined;
   // The product view shows only the title on the left, so a product needs one.
-  if (product && !context) throw new TypeError('site-header: product without context');
+  if (product && !context && !room) throw new TypeError('site-header: product without a title');
   if ((attrs.demoLabel || attrs.demoText) && !demo) throw new TypeError('site-header: attrs.demoLabel or attrs.demoText without demo');
   if (attrs.demoLink && !demo?.link) throw new TypeError('site-header: attrs.demoLink without demo.link');
   const part = (name: string, own: Pairs, extra: Attrs | undefined) => withAttrs('site-header', name, own, extra);
   const headerClass = fixed ? 'site-header site-header--fixed' : 'site-header';
-  const titleHref: Pairs = context?.href === undefined ? [] : [['href', checkedHref('site-header', 'context', context.href)]];
-  // Checked even without a context, so a bad name fails on every page, not only some.
-  const title = part('title', [['class', 'site-header__title'], ...titleHref], attrs.title);
+  const contextHref: Pairs = context?.href === undefined ? [] : [['href', checkedHref('site-header', 'context', context.href)]];
+  // The name an app gives, else the room's own, which leads to the room.
+  const named: { name: Node | string; href: Pairs } | undefined = context
+    ? { name: context.title, href: contextHref }
+    : rooms && room && { name: room.name[checkedRoomLocale(rooms.locale)], href: roomLink(rooms, room) };
+  // On the name rather than the link, whose logo a page script that writes text would wipe.
+  // Checked even without a title, so a bad name fails on every page, not only some.
+  const titleText = part('title', [['class', 'site-header__title-text']], attrs.title);
 
   return {
     header: product
@@ -277,12 +297,12 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
     ),
     mark: MARK,
     rooms: rooms && prepareRooms(rooms, attrs.rooms),
-    // Only between a room and a title; hidden from assistive technology, which reads both anyway.
-    slash: rooms && context ? ([['class', 'site-header__slash'], ['aria-hidden', 'true']] as Pairs) : undefined,
-    title: context && {
-      tag: titleHref.length ? ('a' as const) : ('strong' as const),
-      attrs: title,
-      node: context.title,
+    title: named && {
+      tag: named.href.length ? ('a' as const) : ('strong' as const),
+      attrs: [['class', 'site-header__title'], ...named.href] as Pairs,
+      text: titleText,
+      logo: room && logoAttrs(room.id),
+      name: named.name,
     },
     theme: themeToggle && {
       attrs: part(

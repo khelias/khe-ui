@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { SiteHeader } from '../src/react.js';
-import { ROOMS, ROOM_IDS, roomHref, setRoomsLocale } from '../src/rooms.js';
+import { MENU_ROOMS, ROOMS, ROOM_IDS, roomHref, setRoomsLocale } from '../src/rooms.js';
 import { renderSiteHeader } from '../src/site-header.js';
 import { normalise, parse } from './dom.js';
 
@@ -18,8 +18,9 @@ const header = (currentHref?: string) =>
   );
 
 describe('ROOMS', () => {
-  it('lists the seven rooms in order', () => {
-    expect(ROOM_IDS).toEqual(['home', 'house', 'workshop', 'stories', 'trips', 'server', 'games']);
+  it('lists the rooms in order, the games hub outside the menu', () => {
+    expect(ROOM_IDS).toEqual(['house', 'workshop', 'stories', 'trips', 'study', 'adventure', 'server', 'agents', 'home', 'games']);
+    expect(MENU_ROOMS.map((room) => room.id)).toEqual(ROOM_IDS.slice(0, 9));
     expect(ROOMS.map((room) => room.id)).toEqual([...ROOM_IDS]);
   });
 
@@ -47,22 +48,32 @@ describe('roomHref', () => {
 });
 
 describe('setRoomsLocale', () => {
-  it('rewrites the button, both labels, every name, note and href', () => {
+  it('rewrites the page\'s name, both labels, and every name and href', () => {
     const doc = header();
     setRoomsLocale(doc, 'et');
-    expect(doc.querySelector('.site-header__rooms')!.textContent).toBe('retk');
-    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('retk, Toad');
+    expect(doc.querySelector('.site-header__title')!.getAttribute('href')).toBe('https://khe.ee/trips/?lang=et');
+    expect(doc.querySelector('.site-header__title .site-header__logo')).not.toBeNull();
+    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('Retk, Toad');
     expect(doc.querySelector('.site-header__rooms-menu')!.getAttribute('aria-label')).toBe('Toad');
     const items = [...doc.querySelectorAll('a.site-header__room')];
-    expect(items.map((item) => item.querySelector('.site-header__room-name')!.textContent)).toEqual(ROOMS.map((room) => room.name.et));
-    expect(items.map((item) => item.querySelector('.site-header__room-note')!.textContent)).toEqual(ROOMS.map((room) => room.note.et));
-    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(ROOMS.map((room) => `${room.name.et}, ${room.note.et}`));
-    expect(items.map((item) => item.getAttribute('href'))).toEqual(ROOM_IDS.map((id) => roomHref(id, 'et')));
+    expect(items.map((item) => item.querySelector('.site-header__room-name')!.textContent)).toEqual(MENU_ROOMS.map((room) => room.name.et));
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(MENU_ROOMS.map((room) => `${room.name.et}, ${room.note.et}`));
+    expect(items.map((item) => item.getAttribute('href'))).toEqual(MENU_ROOMS.map(({ id }) => roomHref(id, 'et')));
     expect(doc.querySelector('[aria-current="true"]')!.getAttribute('data-khe-room')).toBe('trips');
     setRoomsLocale(doc, 'en');
-    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('retk, Rooms');
-    expect(items[0]!.getAttribute('aria-label')).toBe('Home, The front page');
-    expect(items[0]!.getAttribute('href')).toBe('https://khe.ee/?lang=en');
+    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('Retk, Rooms');
+    expect(items[0]!.getAttribute('aria-label')).toBe('Home automation, Running the house, a demo');
+    expect(items[0]!.getAttribute('href')).toBe('https://khe.ee/ha/?lang=en');
+    const games = parse(renderSiteHeader({ brand: { href: '/', label: 'KHE' }, rooms: { current: 'games', locale: 'en' }, locales: [{ code: 'en', label: 'EN' }], activeLocale: 'en', languageLabel: 'Language' }));
+    setRoomsLocale(games, 'et');
+    expect(games.querySelector('.site-header__title')!.textContent).toBe('Mängud');
+  });
+
+  it('leaves a name the app gave alone', () => {
+    const doc = parse(renderSiteHeader({ brand: { href: '/', label: 'KHE' }, rooms: { current: 'trips', locale: 'en' }, context: { title: 'Rome', href: '/rome' }, locales: [{ code: 'en', label: 'EN' }], activeLocale: 'en', languageLabel: 'Language' }));
+    setRoomsLocale(doc, 'et');
+    const title = doc.querySelector('.site-header__title')!;
+    expect([title.textContent, title.getAttribute('href')]).toEqual(['Rome', '/rome']);
   });
 
   it('gives the same menu as a fresh render in that locale, from either renderer', () => {
@@ -72,7 +83,7 @@ describe('setRoomsLocale', () => {
       activeLocale: 'en',
       languageLabel: 'Language',
     };
-    const menu = (doc: ParentNode) => doc.querySelector('.site-header__rooms')!.outerHTML + doc.querySelector('.site-header__rooms-menu')!.outerHTML;
+    const menu = (doc: ParentNode) => ['.site-header__rooms', '.site-header__rooms-menu', '.site-header__title'].map((part) => doc.querySelector(part)!.outerHTML).join('');
     const fresh = parse(renderSiteHeader({ ...options, rooms: { current: 'games', locale: 'et' } }));
     const switched = parse(renderSiteHeader({ ...options, rooms: { current: 'games', locale: 'en' } }));
     setRoomsLocale(switched, 'et');
@@ -85,9 +96,10 @@ describe('setRoomsLocale', () => {
   it('leaves the href of the app\'s own item alone', () => {
     const doc = header('/');
     setRoomsLocale(doc, 'et');
-    const trips = doc.querySelector('a[data-khe-room="trips"]')!;
+    const trips = doc.querySelector('a.site-header__room[data-khe-room="trips"]')!;
+    expect(doc.querySelector('.site-header__title')!.getAttribute('href')).toBe('/');
     expect(trips.getAttribute('href')).toBe('/');
-    expect(trips.querySelector('.site-header__room-name')!.textContent).toBe('retk');
+    expect(trips.querySelector('.site-header__room-name')!.textContent).toBe('Retk');
     expect(doc.querySelector('a[data-khe-room="home"]')!.getAttribute('href')).toBe('https://khe.ee/?lang=et');
   });
 
@@ -101,8 +113,8 @@ describe('setRoomsLocale', () => {
     const doc = header();
     doc.querySelector('a[data-khe-room="server"]')!.setAttribute('data-khe-room', 'attic');
     expect(() => setRoomsLocale(doc, 'et')).toThrow(/unknown room attic/);
-    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('retk, Rooms');
-    expect(doc.querySelector('a[data-khe-room="home"]')!.getAttribute('aria-label')).toBe('Home, The front page');
+    expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('Retk, Rooms');
+    expect(doc.querySelector('a[data-khe-room="home"]')!.getAttribute('aria-label')).toBe('Front page, khe.ee');
     expect(doc.querySelector('a[data-khe-room="home"]')!.getAttribute('href')).toBe('https://khe.ee/?lang=en');
   });
 

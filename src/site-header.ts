@@ -1,4 +1,4 @@
-import { type SiteHeaderBaseOptions, prepareHeader } from './core.js';
+import { type Pairs, type SiteHeaderBaseOptions, prepareHeader } from './core.js';
 import { escapeHtml, iconHtml, indented, markHtml, tag } from './html.js';
 
 export type { Attrs, SiteHeaderContext, SiteHeaderDemo, SiteHeaderLocale, SiteHeaderPartAttrs, SiteHeaderProduct, SiteHeaderRooms } from './core.js';
@@ -9,6 +9,8 @@ export interface SiteHeaderOptions<Code extends string = string> extends SiteHea
   readonly indent?: string;
 }
 
+const logo = (attrs: Pairs | undefined) => (attrs ? `${tag('span', attrs)}</span>` : '');
+
 /**
  * The KHE site header as an HTML string, for pages built without a framework.
  * It holds no behaviour: the page wires the `data-lang-option` buttons itself, and
@@ -16,7 +18,7 @@ export interface SiteHeaderOptions<Code extends string = string> extends SiteHea
  * is a native popover.
  */
 export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions<Code>): string {
-  const { header, brand, mark, rooms, slash, title, theme, switcher, demo, buttons } = prepareHeader(options);
+  const { header, brand, mark, rooms, title, theme, switcher, demo, buttons } = prepareHeader(options);
   const link = demo?.link ? ` ${tag('a', demo.link.attrs)}${escapeHtml(demo.link.text)}</a>` : '';
   const lines = [
     tag('header', header),
@@ -27,22 +29,19 @@ export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions
     '    </a>',
     ...(rooms
       ? [
-          `    ${tag('button', rooms.button)}<span class="site-header__rooms-name">${escapeHtml(rooms.name)}</span>` +
-            `${iconHtml(rooms.chevron)}</button>`,
+          `    ${tag('button', rooms.button)}${iconHtml(rooms.chevron)}</button>`,
           `    ${tag('nav', rooms.menu)}`,
           '      <ul>',
           ...rooms.items.map(
             (item) =>
-              `        <li class="site-header__rooms-item">${tag('a', item.attrs)}<span class="site-header__room-dot" aria-hidden="true"></span>` +
-              `<span class="site-header__room-name">${escapeHtml(item.name)}</span>` +
-              `<span class="site-header__room-note">${escapeHtml(item.note)}</span>${item.check ? iconHtml(item.check) : ''}</a></li>`,
+              `        <li class="site-header__rooms-item">${tag('a', item.attrs)}<span class="site-header__room-box" aria-hidden="true">${logo(item.logo)}</span>` +
+              `<span class="site-header__room-name">${escapeHtml(item.name)}</span></a></li>`,
           ),
           '      </ul>',
           '    </nav>',
         ]
       : []),
-    ...(slash ? [`    ${tag('span', slash)}/</span>`] : []),
-    ...(title ? [`    ${tag(title.tag, title.attrs)}${escapeHtml(title.node)}</${title.tag}>`] : []),
+    ...(title ? [`    ${tag(title.tag, title.attrs)}${logo(title.logo)}${tag('span', title.text)}${escapeHtml(title.name)}</span></${title.tag}>`] : []),
     '    <div class="site-header__actions">',
     ...(theme ? [`      ${tag('button', theme.attrs)}`, `        ${iconHtml(theme.icon)}`, '      </button>'] : []),
     `      ${tag('div', switcher)}`,

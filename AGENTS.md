@@ -16,7 +16,7 @@ automerged there.
 The same ADR (points 6 and 7) puts the theme toggle, the theme rules and
 the footer here, and
 [estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md)
-the rooms menu, the room list, the room accents and the design check, and
+the rooms menu, the room list and the design check, and
 (point 11) the demo line and the product view of a product page;
 [docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md) adds the
 demo line's link to the real site.
@@ -34,8 +34,8 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   `dist/design-lint.js` starts with the node shebang
 - `npm test` - the tests only
 - `npm run build` - `dist/`: `tsc -p tsconfig.build.json` plus copies of
-  `src/site-header.css`, `src/site-footer.css`, `src/font.css`, `src/fonts/` and
-  `src/mark.svg`; `prepack` runs it, so `npm pack` and `npm publish` always ship a
+  `src/site-header.css`, `src/site-footer.css`, `src/font.css`, `src/fonts/`,
+  `src/menu/` and `src/mark.svg`, the mark once more as `dist/menu/home.svg`; `prepack` runs it, so `npm pack` and `npm publish` always ship a
   fresh build
 
 ## Layout
@@ -47,6 +47,11 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
 - `src/font.css` and `src/fonts/` - the family's typeface, Familjen Grotesk, as one
   variable font in two subsets with its `OFL.txt`; an app imports it as
   `@khelias/ui/font.css` beside the header, which loads no font itself
+- `src/menu/` - the menu's pictures: `<room>.webp`, the room's box on khe.ee's front
+  page (264px, cut from khe-sites' `src/landing/opening/end-wide.webp`), and
+  `<room>.svg`, its app's icon or logo. `site-header.css` loads them as backgrounds, so
+  a page fetches the boxes only when its menu opens; a page without a bundler serves
+  the folder beside the CSS
 - `src/mark.svg` - the KHE.ee mark as a standalone file with literal
   colours, shipped as `@khelias/ui/mark.svg`; khe-sites' build copies it to
   `/logo.svg`, the tab icon, so its `viewBox` is cropped close to the block.
@@ -62,9 +67,11 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   script and `wireThemeToggle` for a string-rendered header. Imports
   nothing and touches no DOM at load: khe-sites copies `dist/theme.js` as it
   is, and builds import it in Node
-- `src/rooms.ts` - the rooms in order (`ROOM_IDS`, `ROOMS`, `ROOMS_LABEL`),
-  `roomHref(room, locale)` with `?lang=`, and `setRoomsLocale(root,
-  locale)`, which rewrites a rendered menu for a page that switches language
+- `src/rooms.ts` - the rooms in order (`ROOM_IDS`, `ROOMS`, `ROOMS_LABEL`), the
+  menu's nine (`MENU_ROOMS`: the front page's eight boxes and the front page; the
+  games hub has a name and a logo but no box), `roomHref(room, locale)` with
+  `?lang=`, and `setRoomsLocale(root, locale)`, which rewrites a rendered menu and
+  the room's name after it for a page that switches language
   without re-rendering. Imports nothing and touches no DOM at load, like
   `theme.ts`: khe-sites copies `dist/rooms.js` as it is
 - `src/view.ts` - `viewInitScript(root)`, the inline pre-paint script of
@@ -90,8 +97,7 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
 - `test/` - parity of the two renderers, the markup contract, escaping,
   attrs, React behaviour, the theme rules, the rooms module, CSS tokens,
   specificity and contrast, and the design check on fixture trees and
-  temporary git repos; `test/selectors.ts` holds the two narrow rules'
-  selectors, which the CSS test and the React test share
+  temporary git repos
 
 ## Markup contract
 
@@ -100,7 +106,7 @@ parity test holds them to it. A change here is a change to both renderers,
 the tests and the consumers' checks:
 
 - `header.site-header`, plus `site-header--fixed` with `fixed`, then with
-  `product` (which needs `context`) `data-khe-product` (its `root`); no
+  `product` (which needs a title) `data-khe-product` (its `root`); no
   `aria-label`
 - `div.site-header__inner`
 - `a.site-header__brand.brand-mark` with `href`, `aria-label`, holding
@@ -112,22 +118,22 @@ the tests and the consumers' checks:
 - with `rooms`: `button.site-header__rooms` with `type="button"`,
   `popovertarget="khe-rooms"` (React writes `popoverTarget`),
   `data-khe-room` (the current room) and `aria-label` (the room's name, ", "
-  and the list's name), holding `span.site-header__rooms-name` and
-  `svg.site-header__rooms-chevron`; then
+  and the menu's name), holding `svg.site-header__rooms-chevron` alone; then
   `nav.site-header__rooms-menu` with `id="khe-rooms"`, `popover=""` and
   `aria-label` ("Toad" / "Rooms"), holding a `ul` with one
-  `li.site-header__rooms-item` per room in `ROOMS` order, each an
+  `li.site-header__rooms-item` per room in `MENU_ROOMS` order, each an
   `a.site-header__room` with `data-khe-room`, `href` (the room's address
   with `?lang=`, or `currentHref` as given, then `data-khe-room-own=""`),
   `aria-label` (the name, ", " and the note) and, for the current room,
-  `aria-current="true"`; it holds `span.site-header__room-dot`
-  (`aria-hidden="true"`), `span.site-header__room-name`,
-  `span.site-header__room-note`, and for the current room
-  `svg.site-header__room-check`. No rooms parts without `rooms`
-- `span.site-header__slash` with `aria-hidden="true"` holding `/`, only with
-  both `rooms` and `context`
-- with `context`: the title, a `strong.site-header__title`, or an
-  `a.site-header__title` with `href` when `context.href` is given
+  `aria-current="true"`; it holds `span.site-header__room-box`
+  (`aria-hidden="true"`; its logo inside, but none for `home`) and
+  `span.site-header__room-name`. No rooms parts without `rooms`
+- the title, with `context` or with `rooms` on any room but `home`: a
+  `strong.site-header__title`, or an `a` with `href`, holding, with `rooms`, the
+  room's `span.site-header__logo` (`data-khe-logo`, `aria-hidden="true"`) and
+  `span.site-header__title-text`. `context` names it and makes it a link with
+  `context.href`; without `context` it is the room's own name with `data-khe-room`,
+  linking to the room or to `currentHref` (then `data-khe-room-own=""`)
 - `div.site-header__actions`: the React `actions`, then with
   `themeToggle` the `button.site-header__theme` with `type="button"`,
   `aria-label` and `aria-pressed` (`"false"` from the string renderer, the
@@ -147,7 +153,8 @@ the tests and the consumers' checks:
   [docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md)). The space is real text, not indentation, so the parity
   test's `normalise` strips only whitespace across a line break
 - `attrs` adds attributes after each part's own: `brand`, `rooms` (the
-  button, only with `rooms`), `title`, `theme` (only with `themeToggle`),
+  button, only with `rooms`), `title` (the text, so a page script that
+  writes it leaves the logo), `theme` (only with `themeToggle`),
   `switcher`, and `demoLabel` and `demoText` (only with `demo`) and
   `demoLink` (only with `demo.link`), and each
   locale's `attrs` on its button. Only `data-*`, `aria-*`, `id`,
@@ -189,7 +196,7 @@ header under `:root[data-theme="dark"]` and the dark media query, wrapped
 whole in `:where()` so an app's value on `.site-header` still wins
 ([docs/decisions/004](docs/decisions/004-rooms-menu-as-a-native-popover.md) point 4).
 The product view's selectors, under `:root[data-khe-view="product"]`, set
-only `display` on the mark, the rooms button and list, the slash and the
+only `display` on the mark, the rooms button and menu and the
 demo line, and the title's size, weight and tracking, the brand's, since it
 leads the row in the mark's place (estate ADR-035 point 11); the footer's
 hides the home link and the divider after it outside that view. The demo line sits
@@ -200,13 +207,12 @@ sentence, read against it by the tests. The header adds `padding-top: env(safe-a
 clear the status bar without per-app overrides; `--host-h` and the rooms
 menu's `top` and `max-height` include it too. The menu has
 `--khe-header-menu-radius`, `-bg`, `-border`, `-shadow` and `-current-bg`;
-its names use `--khe-header-text`, its notes `--khe-header-text-muted`. The
+its names and the current box's outline use `--khe-header-text`. The
 header fills its container; a page that puts it inside a padded container
 makes it full-bleed itself. Muted text, inactive-button and menu text
-contrast stay at 4.5:1 or more against the defaults (muted on the menu's
-current row and the demo line is 4.47:1 in light), and every dot at 3:1
-on the family paper and surface of its theme (tests read them from the
-CSS); a new property needs a default and is used through `var()` only. The
+contrast stay at 4.5:1 or more against the defaults (muted on the demo line is 4.47:1 in
+light), and the `.ee` and the focus ring at 3:1 on the family paper and
+surface of each theme (tests read them from the CSS); a new property needs a default and is used through `var()` only. The
 toggle uses the switcher's border and background tokens (a fixed 50% radius,
 a circle; the switcher's own radius, a pill by default, also sets its buttons'
 radius, less the padding) and draws
@@ -223,13 +229,9 @@ The menu opens in the top layer at `position: fixed`, just below the inner
 row (the heights `--host-h` defaults to), so over a demo line; with `fixed`
 below `--host-h` itself, which takes in the demo line once the page
 measures it. It opens at the inner row's start, or under the button where anchor positioning works.
-Without the Popover API the button, the list and the slash are hidden. In
-the frame view on a phone the app's title keeps the row: above 360px and up
-to 520px the room's name hides and its chevron stays a 44px button, unless
-the React `actions` render anything, when the title and the slash hide
-instead (at 520px and below). The title ellipsizes first and at 360px and
-below hides, the room's name back and ellipsizing; the mark, toggle and
-switcher never shrink. The list's
+Without the Popover API the button and the menu are hidden. The name
+ellipsizes down to the logo when the row is short; the mark, the chevron's
+44px button, the logo, the toggle and the switcher never shrink. The list's
 `li` rules have two classes, so a page's `li` rules, scoped by one class or
 none, do not reach them; its `ul` rule has one class and wins over a page's
 element rules.
@@ -238,7 +240,7 @@ The mark is a block with K, H and E on its faces. Its faces take
 `--khe-header-mark-top`, `-left` and `-right` and the letters
 `--khe-header-mark-ink`, defaulting to the red and the paper of `src/mark.svg`:
 one drawing for both themes, and the family's mark in every room, so an app
-leaves them alone (a room's accent stays in `.ee` and its dot). It is 2.375rem
+leaves them alone (a room's accent stays in `.ee`). It is 2.375rem
 square, 2.75rem from 1024px, 0.5rem before the text. On a phone (520px and
 below), inside `@supports selector(:popover-open)`, a header with a rooms
 button or a title hides `.site-header__brand-text`, so the block alone leads

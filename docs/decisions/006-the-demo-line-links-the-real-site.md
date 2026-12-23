@@ -31,7 +31,9 @@ option of this package's header and nothing beyond it.
 3. **The link is an optional part of the package's demo line**, not markup
    each app adds: the line belongs to `@khelias/ui` (estate ADR-014), so
    the header takes it as an option and the apps pass the address and the
-   words. Its markup is in [`AGENTS.md`](../../AGENTS.md).
+   words. Its markup is in [`AGENTS.md`](../../AGENTS.md). Unejänku has no
+   line: it says the sentence and the link under its list of stories, where the
+   reader sees which stories there are (amended 2026-12-23).
 4. **A stranger who follows the link meets the sign-in page**, or for the
    home site a name that does not resolve. The label says the link is for
    the family, and that dead end is accepted.

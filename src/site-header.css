@@ -31,8 +31,8 @@
 
   --khe-header-title-weight: 500;
 
-  /* The rooms list floats over the page, so it alone has a soft shadow. */
-  --khe-header-menu-radius: 10px;
+  /* The rooms menu floats over the page, so it alone has a soft shadow. */
+  --khe-header-menu-radius: 16px;
   --khe-header-menu-bg: #ffffff;
   --khe-header-menu-border: #c6c6bd;
   --khe-header-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
@@ -40,14 +40,6 @@
   /* A demo's line under the row: neutral, no room accent. */
   --khe-header-demo-bg: #eaeae4;
   --khe-header-demo-border: #e2e2db;
-  /* The room accents of khe-sites' DESIGN.md, light here, dark below. */
-  --khe-header-room-home: #d12839;
-  --khe-header-room-games: #8a5b12;
-  --khe-header-room-house: #1d5ca3;
-  --khe-header-room-trips: #b55231;
-  --khe-header-room-stories: #9e2f69;
-  --khe-header-room-workshop: #586914;
-  --khe-header-room-server: #1f685c;
 
   --khe-header-switcher-radius: 999px;
   --khe-header-switcher-border: transparent;
@@ -74,13 +66,6 @@
   --khe-header-demo-border: #252a2d;
   --khe-header-switcher-bg: #202528;
   --khe-header-button-pressed-text: #0c0e0f;
-  --khe-header-room-home: #f65d65;
-  --khe-header-room-games: #e2b253;
-  --khe-header-room-house: #70c3ff;
-  --khe-header-room-trips: #ea946d;
-  --khe-header-room-stories: #f292c3;
-  --khe-header-room-workshop: #bdd05e;
-  --khe-header-room-server: #7ccbb9;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -96,13 +81,6 @@
     --khe-header-demo-border: #252a2d;
     --khe-header-switcher-bg: #202528;
     --khe-header-button-pressed-text: #0c0e0f;
-    --khe-header-room-home: #f65d65;
-    --khe-header-room-games: #e2b253;
-    --khe-header-room-house: #70c3ff;
-    --khe-header-room-trips: #ea946d;
-    --khe-header-room-stories: #f292c3;
-    --khe-header-room-workshop: #bdd05e;
-    --khe-header-room-server: #7ccbb9;
   }
 }
 
@@ -210,43 +188,67 @@ html:has(.site-header--fixed) {
   line-height: 1;
 }
 
-/* The room's name and the app's title share a type. On a phone the app's name leads:
-   above 360px and up to 520px the room's name hides and its chevron stays, unless an
-   app's own action takes the title's place. The title ellipsizes first (it shrinks a
-   thousand times faster) and hides at 360px, where the room's name is back. */
-.site-header__rooms,
+/* The page's logo and name, after the rooms button. The name ellipsizes, down to the logo alone. */
 .site-header__title {
-  min-width: 0;
+  flex: 0 1 auto;
+  min-width: 1.3em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
   color: var(--khe-header-text);
   font-family: var(--khe-header-title-font);
   font-size: 1.25rem;
   font-weight: var(--khe-header-title-weight);
   letter-spacing: 0;
-  /* Room for descenders: both names clip their overflow for the ellipsis. */
+  /* Room for descenders: the name clips its overflow for the ellipsis. */
   line-height: 1.25;
+  text-decoration: none;
 }
 
+.site-header__title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An app's icon on a rounded tile, in the row and in a box's corner. */
+.site-header__logo {
+  flex-shrink: 0;
+  width: 1.3em;
+  height: 1.3em;
+  display: block;
+  border-radius: 22.5%;
+  background: center / contain no-repeat;
+}
+
+.site-header__logo[data-khe-logo="house"] { background-image: url('./menu/house.svg'); }
+.site-header__logo[data-khe-logo="workshop"] { background-image: url('./menu/workshop.svg'); }
+.site-header__logo[data-khe-logo="stories"] { background-image: url('./menu/stories.svg'); }
+.site-header__logo[data-khe-logo="trips"] { background-image: url('./menu/trips.svg'); }
+.site-header__logo[data-khe-logo="study"] { background-image: url('./menu/study.svg'); }
+.site-header__logo[data-khe-logo="adventure"] { background-image: url('./menu/adventure.svg'); }
+.site-header__logo[data-khe-logo="server"] { background-image: url('./menu/server.svg'); }
+.site-header__logo[data-khe-logo="agents"] { background-image: url('./menu/agents.svg'); }
+.site-header__logo[data-khe-logo="games"] { background-image: url('./menu/games.svg'); }
+
+/* The arrow between the mark and the page's name. Its margins hand the empty space of a
+   44px target back to the row; the left one stops short of the mark. */
 .site-header__rooms {
-  flex: 0 1 auto;
+  flex-shrink: 0;
+  min-width: 2.75rem;
   min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  margin-left: -0.35rem;
+  margin-inline: -0.6rem -1.1rem;
   padding: 0 0.35rem;
   border: 0;
   border-radius: var(--khe-header-button-radius);
   background: transparent;
+  color: var(--khe-header-text);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-}
-
-.site-header__rooms-name,
-.site-header__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .site-header__rooms-chevron {
@@ -259,21 +261,6 @@ html:has(.site-header--fixed) {
 
 .site-header__rooms:has(+ .site-header__rooms-menu:popover-open) .site-header__rooms-chevron {
   transform: rotate(180deg);
-}
-
-/* Taps on it reach the rooms button, whose target it can overlap on a phone. */
-.site-header__slash {
-  flex-shrink: 0;
-  color: var(--khe-header-text-muted);
-  font-size: 1.25rem;
-  pointer-events: none;
-}
-
-/* Never a sliver: at its narrowest it is a letter and an ellipsis. */
-.site-header__title {
-  flex: 0 1000 auto;
-  min-width: 2.5rem;
-  text-decoration: none;
 }
 
 /* A demo's line under the row (estate ADR-035 point 11): part of the header, so a sticky or fixed
@@ -329,12 +316,13 @@ html:has(.site-header--fixed) {
   inset: auto;
   top: calc(4.25rem + 1px + env(safe-area-inset-top));
   left: calc(max(0px, (100% - var(--khe-header-max-width)) / 2) + max(1rem, env(safe-area-inset-left)));
-  width: min(18rem, 100% - 2rem);
+  width: min(25.5rem, 100% - 2rem);
   height: auto;
   max-height: calc(100dvh - 4.25rem - 1px - env(safe-area-inset-top) - 0.75rem);
   margin: 0;
-  padding: 0.35rem;
+  padding: 0.875rem;
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--khe-header-menu-border);
   border-radius: var(--khe-header-menu-radius);
   background: var(--khe-header-menu-bg);
@@ -350,7 +338,8 @@ html:has(.site-header--fixed) {
 
 .site-header__rooms-menu ul {
   display: grid;
-  gap: 0.1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.875rem 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -370,55 +359,59 @@ html:has(.site-header--fixed) {
 }
 
 .site-header__room {
-  min-height: 2.75rem;
-  display: grid;
-  grid-template: 'dot name check' auto 'dot note check' auto / auto 1fr auto;
-  align-items: center;
-  column-gap: 0.65rem;
-  row-gap: 0.12rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: var(--khe-header-button-radius);
+  display: block;
   color: var(--khe-header-text);
+  text-align: center;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.site-header__room[aria-current="true"] {
-  background: var(--khe-header-menu-current-bg);
+/* The room's box of khe.ee's front page, with its logo in the corner. A closed menu is not
+   rendered, so its pictures load when it first opens. */
+.site-header__room-box {
+  position: relative;
+  aspect-ratio: 1;
+  display: block;
+  margin-bottom: 0.45rem;
+  border-radius: 5px;
+  background: center / cover no-repeat;
+  font-size: 1.5rem;
+  transition: transform 0.16s;
 }
 
-.site-header__room-dot {
-  grid-area: dot;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
+.site-header__room[data-khe-room="house"] > .site-header__room-box { background-image: url('./menu/house.webp'); }
+.site-header__room[data-khe-room="workshop"] > .site-header__room-box { background-image: url('./menu/workshop.webp'); }
+.site-header__room[data-khe-room="stories"] > .site-header__room-box { background-image: url('./menu/stories.webp'); }
+.site-header__room[data-khe-room="trips"] > .site-header__room-box { background-image: url('./menu/trips.webp'); }
+.site-header__room[data-khe-room="study"] > .site-header__room-box { background-image: url('./menu/study.webp'); }
+.site-header__room[data-khe-room="adventure"] > .site-header__room-box { background-image: url('./menu/adventure.webp'); }
+.site-header__room[data-khe-room="server"] > .site-header__room-box { background-image: url('./menu/server.webp'); }
+.site-header__room[data-khe-room="agents"] > .site-header__room-box { background-image: url('./menu/agents.webp'); }
+.site-header__room[data-khe-room="home"] > .site-header__room-box { background-image: url('./menu/home.svg'); background-size: 84%; }
+
+.site-header__room-box > .site-header__logo {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  /* A gap to the box, and an edge for a dark tile on the dark menu. */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 2.5px var(--khe-header-menu-bg);
 }
 
-.site-header__room[data-khe-room="home"] > .site-header__room-dot { background: var(--khe-header-room-home); }
-.site-header__room[data-khe-room="games"] > .site-header__room-dot { background: var(--khe-header-room-games); }
-.site-header__room[data-khe-room="house"] > .site-header__room-dot { background: var(--khe-header-room-house); }
-.site-header__room[data-khe-room="trips"] > .site-header__room-dot { background: var(--khe-header-room-trips); }
-.site-header__room[data-khe-room="stories"] > .site-header__room-dot { background: var(--khe-header-room-stories); }
-.site-header__room[data-khe-room="workshop"] > .site-header__room-dot { background: var(--khe-header-room-workshop); }
-.site-header__room[data-khe-room="server"] > .site-header__room-dot { background: var(--khe-header-room-server); }
+.site-header__room[aria-current="true"] > .site-header__room-box {
+  outline: 2px solid var(--khe-header-text);
+  outline-offset: 3px;
+}
 
+.site-header__room:active > .site-header__room-box {
+  transform: scale(0.96);
+}
+
+/* The longest name, "Koduautomaatika", fits its column on a 360px phone. */
 .site-header__room-name {
-  grid-area: name;
-  font-size: 0.88rem;
+  display: block;
+  font-size: clamp(0.6875rem, 3.3vw, 0.8125rem);
   font-weight: var(--khe-header-title-weight);
-  line-height: 1.2;
-}
-
-.site-header__room-note {
-  grid-area: note;
-  color: var(--khe-header-text-muted);
-  font-size: 0.75rem;
-  line-height: 1.3;
-}
-
-.site-header__room-check {
-  grid-area: check;
-  width: 1rem;
-  height: 1rem;
+  line-height: 1.25;
 }
 
 /* Under the button rather than at the row's start, where the browser can anchor it;
@@ -436,12 +429,11 @@ html:has(.site-header--fixed) {
   }
 }
 
-/* Without the Popover API the list would show inline: no button, slash or list, and the
-   mark still leads home. */
+/* Without the Popover API the menu would show inline: no button or menu, and the mark still
+   leads home. */
 @supports not selector(:popover-open) {
   .site-header__rooms,
-  .site-header__rooms-menu,
-  .site-header__slash {
+  .site-header__rooms-menu {
     display: none;
   }
 }
@@ -490,8 +482,7 @@ html:has(.site-header--fixed) {
   stroke: none;
 }
 
-.site-header__rooms-chevron,
-.site-header__room-check {
+.site-header__rooms-chevron {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -512,7 +503,8 @@ html:has(.site-header--fixed) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-header__theme-icon {
+  .site-header__theme-icon,
+  .site-header__room-box {
     transition: none;
   }
 }
@@ -588,8 +580,8 @@ html:has(.site-header--fixed) {
     color: var(--khe-header-text);
   }
 
-  .site-header__room:hover {
-    background: var(--khe-header-menu-current-bg);
+  .site-header__room:hover > .site-header__room-box {
+    transform: scale(1.03);
   }
 }
 
@@ -607,10 +599,13 @@ html:has(.site-header--fixed) {
   outline-offset: 3px;
 }
 
-/* Inside the list, whose overflow would clip a ring drawn outside the item. */
 .site-header__room:focus-visible {
+  outline: none;
+}
+
+.site-header__room:focus-visible > .site-header__room-box {
   outline: 2px solid var(--khe-header-focus);
-  outline-offset: -2px;
+  outline-offset: 3px;
 }
 
 @media (max-width: 520px) {
@@ -619,10 +614,12 @@ html:has(.site-header--fixed) {
     padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
   }
 
-  .site-header__rooms,
-  .site-header__title,
-  .site-header__slash {
+  .site-header__title {
     font-size: 1.125rem;
+  }
+
+  .site-header__rooms {
+    margin-inline: -0.75rem -0.95rem;
   }
 
   .site-header__demo-inner {
@@ -631,26 +628,14 @@ html:has(.site-header--fixed) {
 
   .site-header__rooms-menu {
     left: max(0.75rem, env(safe-area-inset-left));
-  }
-
-  /* An app's own action takes the title's room first, in the frame, where the mark and
-     the room need the row too. */
-  :where(:root:not([data-khe-view="product"])) .site-header:has(.site-header__actions > :not(.site-header__theme, .language-switcher)) :is(.site-header__title, .site-header__slash) {
-    display: none;
+    width: min(25.5rem, 100% - 1.5rem);
   }
 }
 
-/* The button keeps a 44px target with its chevron alone. Its margins hand the empty
-   space around the chevron back to the row; the left one stops short of the mark. */
-@media (360px < width <= 520px) {
-  :where(:root:not([data-khe-view="product"])) .site-header:has(.site-header__title):not(:has(.site-header__actions > :not(.site-header__theme, .language-switcher))) .site-header__rooms-name {
-    display: none;
-  }
-
-  :where(:root:not([data-khe-view="product"])) .site-header:has(.site-header__title):not(:has(.site-header__actions > :not(.site-header__theme, .language-switcher))) .site-header__rooms {
-    min-width: 2.75rem;
-    justify-content: center;
-    margin-inline: -0.5rem -0.875rem;
+/* The longest names whole on a 360px phone. */
+@media (max-width: 374px) {
+  .site-header__title {
+    font-size: 1rem;
   }
 }
 
@@ -665,16 +650,10 @@ html:has(.site-header--fixed) {
   }
 }
 
-@media (max-width: 360px) {
-  :where(:root:not([data-khe-view="product"])) :is(.site-header__title, .site-header__slash) {
-    display: none;
-  }
-}
-
 /* The product view (estate ADR-035 point 11): the script from @khelias/ui/view sets the attribute
    before first paint. The app's title leads the row in the mark's place, with its size,
    weight and tracking; no mark, rooms or demo line. */
-:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__slash, .site-header__demo) {
+:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo) {
   display: none;
 }
 
@@ -704,9 +683,7 @@ html:has(.site-header--fixed) {
     height: 2.75rem;
   }
 
-  .site-header__rooms,
-  .site-header__title,
-  .site-header__slash {
+  .site-header__title {
     font-size: 1.375rem;
   }
 

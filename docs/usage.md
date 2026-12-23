@@ -20,13 +20,16 @@ import { renderSiteHeader } from '@khelias/ui/site-header';
 
 const html = renderSiteHeader({
   brand: { href: 'https://khe.ee/', label: 'KHE home' },
-  rooms: { current: 'games', locale: 'en' },
-  context: { title: 'Smart Games' },
+  rooms: { current: 'server', locale: 'en' },
   locales: [{ code: 'et', label: 'ET' }, { code: 'en', label: 'EN' }],
   activeLocale: 'en',
   languageLabel: 'Language',
 });
 ```
+
+The current room's logo and name follow the menu's button, and the name links to the
+room; `context: { title, href }` gives another name, or the same one with another link or
+none. A page without a bundler serves `dist/menu/`, the menu's pictures, beside the CSS.
 
 The page wires the `data-lang-option` buttons itself. The rooms menu needs no
 script: it is a native popover. A page that switches language without
@@ -43,7 +46,6 @@ import { SiteHeader } from '@khelias/ui/react';
 <SiteHeader
   brand={{ href: 'https://khe.ee/', label: 'KHE home' }}
   rooms={{ current: 'trips', locale, currentHref: '/' }}
-  context={{ title: 'All trips' }}
   locales={[{ code: 'et', label: 'ET' }, { code: 'en', label: 'EN' }]}
   activeLocale={locale}
   languageLabel={t('language')}
@@ -63,7 +65,7 @@ shows the block alone.
 
 ## Theme toggle
 
-`themeToggle` adds a sun/moon button in front of the language switcher.
+`themeToggle` adds a light/dark button in front of the language switcher.
 The visitor's choice overrides the system setting, is stored under a key
 the app names, and is cleared when it equals the system again
 ([estate ADR-014](https://github.com/khelias/khe-architecture/blob/main/decisions/014-shared-ui-packages.md) point 6).
@@ -108,7 +110,7 @@ hub or another page of its own origin outside the product, and keeps it in
 that tab for 30 minutes; otherwise, and always as an installed app, it shows
 its own header: the title, the toggle and the switcher
 ([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md) point 11).
-It passes `product: { root: '/my-app/' }` beside its `context` title, gives the footer a
+It passes `product: { root: '/my-app/' }` and has a title, gives the footer a
 `home: { label: 'KHE.ee', href: 'https://khe.ee/' }` link, and puts the
 view script into `<head>` before the first stylesheet:
 

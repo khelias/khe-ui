@@ -1,23 +1,23 @@
-// The KHE rooms the header's rooms menu lists (estate ADR-035 point 7), in order. Imports
-// nothing and touches no DOM at load, so khe-sites can serve dist/rooms.js as it is.
+// The KHE rooms the header's menu lists (estate ADR-035 points 6 and 7), in order: the boxes of
+// khe.ee's front page and the front page itself. Imports nothing and touches no DOM at load, so
+// khe-sites can serve dist/rooms.js as it is.
 
 export type RoomLocale = 'et' | 'en';
 
-export const ROOM_IDS = ['home', 'house', 'workshop', 'stories', 'trips', 'server', 'games'] as const;
+export const ROOM_IDS = ['house', 'workshop', 'stories', 'trips', 'study', 'adventure', 'server', 'agents', 'home', 'games'] as const;
 
 export type RoomId = (typeof ROOM_IDS)[number];
 
 export interface Room {
   readonly id: RoomId;
   readonly name: Readonly<Record<RoomLocale, string>>;
-  /** A short line under the name. */
+  /** What the room is, said after its name to a screen reader. */
   readonly note: Readonly<Record<RoomLocale, string>>;
   /** The public address, without `lang`. */
   readonly href: string;
 }
 
 export const ROOMS: readonly Room[] = [
-  { id: 'home', name: { et: 'Kodu', en: 'Home' }, note: { et: 'Avaleht', en: 'The front page' }, href: 'https://khe.ee/' },
   {
     id: 'house',
     name: { et: 'Koduautomaatika', en: 'Home automation' },
@@ -32,22 +32,41 @@ export const ROOMS: readonly Room[] = [
   },
   {
     id: 'stories',
-    name: { et: 'Jutud', en: 'Stories' },
+    name: { et: 'Unejänku', en: 'Sleepy Bunny' },
     note: { et: 'Unejutud, ette loetud', en: 'Bedtime stories, read aloud' },
     href: 'https://khe.ee/stories/',
   },
   {
     id: 'trips',
-    name: { et: 'retk', en: 'retk' },
+    name: { et: 'Retk', en: 'Retk' },
     note: { et: 'Pere reisid, demo', en: 'Family trips, a demo' },
     href: 'https://khe.ee/trips/',
   },
   {
+    id: 'study',
+    name: { et: 'Nupukas', en: 'Nupukas' },
+    note: { et: 'Õppemängud lastele', en: 'Learning games for children' },
+    href: 'https://games.khe.ee/study/',
+  },
+  {
+    id: 'adventure',
+    name: { et: 'AI Seiklus', en: 'AI Adventure' },
+    note: { et: 'Seltskonnamäng', en: 'A party game' },
+    href: 'https://games.khe.ee/adventure/',
+  },
+  {
     id: 'server',
-    name: { et: 'Koduserver', en: 'The home server' },
+    name: { et: 'Koduserver', en: 'Home server' },
     note: { et: 'Kuidas see kõik töötab', en: 'How all of this runs' },
     href: 'https://khe.ee/architecture/',
   },
+  {
+    id: 'agents',
+    name: { et: 'Agendid', en: 'Agents' },
+    note: { et: 'Kuidas seda kõike ehitatakse', en: 'How all of this is built' },
+    href: 'https://khe.ee/agents/',
+  },
+  { id: 'home', name: { et: 'Avaleht', en: 'Front page' }, note: { et: 'khe.ee', en: 'khe.ee' }, href: 'https://khe.ee/' },
   {
     id: 'games',
     name: { et: 'Mängud', en: 'Games' },
@@ -55,6 +74,9 @@ export const ROOMS: readonly Room[] = [
     href: 'https://games.khe.ee/',
   },
 ];
+
+/** The menu's rooms. The games hub is left out: both its games have a box of their own. */
+export const MENU_ROOMS: readonly Room[] = ROOMS.filter((room) => room.id !== 'games');
 
 /** The list's accessible name, also the end of the button's, after the room name. */
 export const ROOMS_LABEL: Readonly<Record<RoomLocale, string>> = { et: 'Toad', en: 'Rooms' };
@@ -96,34 +118,25 @@ export function roomHref(room: RoomId, locale: RoomLocale): string {
 }
 
 /**
- * Rewrites a rendered rooms menu inside `root` to `locale`: the button's room name and
- * label, the list's label, every room's name, note and label, and every href but the one an
- * app set itself (`data-khe-room-own`). For a page that switches language without
- * re-rendering the header.
+ * Rewrites a rendered rooms menu inside `root` to `locale`: the button's and the menu's
+ * labels, every room's name, label and href, and the header's own name where it is the
+ * room's (`data-khe-room` on the title). An href an app set itself stays
+ * (`data-khe-room-own`). For a page that switches language without re-rendering the header.
  */
 export function setRoomsLocale(root: ParentNode, locale: RoomLocale): void {
   const lang = checkedRoomLocale(locale);
   // Every room is looked up before anything is written, so an unknown one leaves the menu whole.
-  const buttons = [...root.querySelectorAll<HTMLElement>('.site-header__rooms[data-khe-room]')].map((button) => ({
-    button,
-    room: roomById(button.dataset.kheRoom ?? ''),
-  }));
-  const items = [...root.querySelectorAll<HTMLAnchorElement>('.site-header__room[data-khe-room]')].map((item) => ({
-    item,
-    room: roomById(item.dataset.kheRoom ?? ''),
-  }));
-  for (const { button, room } of buttons) {
-    const name = button.querySelector('.site-header__rooms-name');
-    if (name) name.textContent = room.name[lang];
-    button.setAttribute('aria-label', roomsButtonName(room, lang));
-  }
+  const found = (selector: string) =>
+    [...root.querySelectorAll<HTMLElement>(`${selector}[data-khe-room]`)].map((element) => ({ element, room: roomById(element.dataset.kheRoom ?? '') }));
+  const buttons = found('.site-header__rooms');
+  const items = found('.site-header__room');
+  const titles = found('.site-header__title');
+  for (const { element, room } of buttons) element.setAttribute('aria-label', roomsButtonName(room, lang));
   for (const menu of root.querySelectorAll('.site-header__rooms-menu')) menu.setAttribute('aria-label', ROOMS_LABEL[lang]);
-  for (const { item, room } of items) {
-    const name = item.querySelector('.site-header__room-name');
+  for (const { element, room } of items) element.setAttribute('aria-label', roomItemName(room, lang));
+  for (const { element, room } of [...items, ...titles]) {
+    const name = element.querySelector('.site-header__room-name, .site-header__title-text');
     if (name) name.textContent = room.name[lang];
-    const note = item.querySelector('.site-header__room-note');
-    if (note) note.textContent = room.note[lang];
-    item.setAttribute('aria-label', roomItemName(room, lang));
-    if (!item.hasAttribute('data-khe-room-own')) item.setAttribute('href', hrefWithLang(room, lang));
+    if (!element.hasAttribute('data-khe-room-own')) element.setAttribute('href', hrefWithLang(room, lang));
   }
 }

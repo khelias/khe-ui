@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SiteHeader, type SiteHeaderProps, useThemeOverride } from '../src/react.js';
 import { parse, setSystem } from './dom.js';
-import { APP_ACTION, TITLED_HEADER } from './selectors.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -93,7 +92,7 @@ describe('SiteHeader', () => {
     const html = renderToStaticMarkup(
       <SiteHeader {...props} context={{ title: <em>Rome</em> }} actions={<button type="button" className="add">+</button>} />,
     );
-    expect(html).toContain('<strong class="site-header__title"><em>Rome</em></strong>');
+    expect(html).toContain('<strong class="site-header__title"><span class="site-header__title-text"><em>Rome</em></span></strong>');
     expect(html).toContain('<div class="site-header__actions"><button type="button" class="add">+</button><div class="language-switcher"');
   });
 
@@ -118,7 +117,7 @@ describe('SiteHeader', () => {
     const part = (name: string) => root.querySelector(`[data-part="${name}"]`)!;
     expect(part('brand').matches('a.site-header__brand')).toBe(true);
     expect(part('rooms').matches('button.site-header__rooms')).toBe(true);
-    expect(part('title').matches('a.site-header__title[href="/x"]')).toBe(true);
+    expect(part('title').matches('a.site-header__title[href="/x"] > .site-header__title-text')).toBe(true);
     expect(part('switcher').matches('div.language-switcher')).toBe(true);
     expect(part('et').matches('button[data-lang-option="et"]')).toBe(true);
     expect(button(root, 'en').hasAttribute('data-part')).toBe(false);
@@ -147,14 +146,13 @@ describe('SiteHeader rooms menu', () => {
     }
   });
 
-  it('marks and checks the current room only', () => {
+  it('marks the current room only', () => {
     const root = mount(<SiteHeader {...props} rooms={{ current: 'trips', locale: 'en', currentHref: '/' }} />);
     const items = [...root.querySelectorAll('a.site-header__room')];
-    expect(items).toHaveLength(7);
+    expect(items).toHaveLength(9);
     const current = items.filter((item) => item.getAttribute('aria-current') === 'true');
     expect(items.filter((item) => item.hasAttribute('aria-current'))).toEqual(current);
     expect(current.map((item) => item.getAttribute('data-khe-room'))).toEqual(['trips']);
-    expect(items.filter((item) => item.querySelector('svg.site-header__room-check')).map((item) => item.getAttribute('data-khe-room'))).toEqual(['trips']);
     expect(current[0]!.getAttribute('href')).toBe('/');
     expect(current[0]!.hasAttribute('data-khe-room-own')).toBe(true);
   });
@@ -173,26 +171,6 @@ describe('SiteHeader theme toggle', () => {
   });
 
   // happy-dom matches :has() with a combinator inside on any header, so this checks its argument.
-  it('finds an action for the narrow rule that hides the title, and not the toggle or the switcher', () => {
-    const found = (element: React.ReactElement) => [...parse(renderToStaticMarkup(element)).querySelectorAll(APP_ACTION)].map((node) => node.className);
-    const themeToggle = { label: 'T', dark: false, onToggle: () => {} };
-    expect(found(<SiteHeader {...props} themeToggle={themeToggle} actions={<button type="button" className="add">+</button>} />)).toEqual(['add']);
-    expect(found(<SiteHeader {...props} themeToggle={themeToggle} />)).toEqual([]);
-  });
-
-  it('finds the header whose room name gives way to the title: a title and no action of its own', () => {
-    // As above, happy-dom cannot match the :not(:has(...)) part, so it is checked through its argument.
-    const hides = (element: React.ReactElement) => {
-      const html = parse(renderToStaticMarkup(element));
-      return html.querySelector(APP_ACTION) ? 0 : html.querySelectorAll(`${TITLED_HEADER} .site-header__rooms-name`).length;
-    };
-    const rooms = { current: 'games', locale: 'en' } as const;
-    const themeToggle = { label: 'T', dark: false, onToggle: () => {} };
-    expect(hides(<SiteHeader {...props} rooms={rooms} themeToggle={themeToggle} />)).toBe(1);
-    const { context: _context, ...hub } = props;
-    expect(hides(<SiteHeader {...hub} rooms={rooms} themeToggle={themeToggle} />)).toBe(0);
-    expect(hides(<SiteHeader {...props} rooms={rooms} themeToggle={themeToggle} actions={<button type="button" className="add">+</button>} />)).toBe(0);
-  });
 
   it('renders the toggle after the actions and before the switcher', () => {
     const html = renderToStaticMarkup(

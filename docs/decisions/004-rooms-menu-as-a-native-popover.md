@@ -41,11 +41,11 @@ the points that stand.
    Node.
 4. **What follows the theme in CSS reads `<html data-theme>`, else
    `prefers-color-scheme`,** so it is right on a static page before any
-   script runs. The toggle icon's selectors set no property. The five dot
-   properties (`--khe-header-room-<id>`) get their dark values under
+   script runs. The toggle icon's selectors set no property. The defaults
+   get their dark values on the header and the footer under
    `:root[data-theme="dark"]` and the dark media query, wrapped in
-   `:where()` so a consumer's value on `.site-header` still wins. No other
-   property is set under `:root`.
+   `:where()` so a consumer's value on `.site-header` still wins (amended
+   2026-12-23 from the room dots alone, 0.15.0).
 5. **The pre-paint script is inline,** a string each consumer's build puts
    into `<head>` before the first stylesheet. The storage key is the
    consumer's, limited to lower-case letters, digits and hyphens so the

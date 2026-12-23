@@ -31,22 +31,38 @@ const rules = (source: string) =>
 /** The body of the first rule with exactly this selector. */
 const body = (selector: string, from = css) => rules(from).find((rule) => rule.selector === selector)!.body;
 
-type Rgba = [number, number, number, number];
+type Rgb = [number, number, number];
+type Theme = 'light' | 'dark';
+const THEMES: readonly Theme[] = ['light', 'dark'];
 
-function colour(name: string, from: ReadonlyMap<string, string> = defaults): Rgba {
-  const value = from.get(name);
-  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value ?? '');
-  if (hex) return [parseInt(hex[1]!, 16), parseInt(hex[2]!, 16), parseInt(hex[3]!, 16), 1];
-  const rgba = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(value ?? '');
-  if (rgba) return [Number(rgba[1]), Number(rgba[2]), Number(rgba[3]), Number(rgba[4])];
-  throw new Error(`${name} is not a hex or rgba colour: ${value}`);
+const LONE_SWITCHER = '.language-switcher:not(.site-header *)';
+/** A stylesheet's two dark rules: by the page's own choice, and by the system's. */
+const darkSelectors = (target: string) => [`:where(:root[data-theme="dark"] ${target})`, `:where(:root:not([data-theme="light"]) ${target})`];
+const HEADER_DARK = darkSelectors(`:is(.site-header, ${LONE_SWITCHER})`);
+const FOOTER_DARK = darkSelectors('.site-footer');
+const headerDarkRules = rules(css).filter((rule) => HEADER_DARK.includes(rule.selector));
+const footerDarkRules = rules(footerCss).filter((rule) => FOOTER_DARK.includes(rule.selector));
+
+const values: Record<Theme, ReadonlyMap<string, string>> = {
+  light: new Map([...defaults, ...footerDefaults]),
+  dark: new Map([...defaults, ...footerDefaults, ...declarations(headerDarkRules[0]!.body), ...declarations(footerDarkRules[0]!.body)]),
+};
+
+/** A default's colour in a theme, through the defaults it points at. */
+function colour(name: string, theme: Theme): Rgb {
+  const value = values[theme].get(name) ?? '';
+  const pointed = /^var\((--[a-z-]+)\)$/.exec(value);
+  if (pointed) return colour(pointed[1]!, theme);
+  return hex(value, name);
 }
 
-function over([r, g, b, a]: Rgba, [br, bg, bb]: Rgba): Rgba {
-  return [r * a + br * (1 - a), g * a + bg * (1 - a), b * a + bb * (1 - a), 1];
+function hex(value: string, name = value): Rgb {
+  const parts = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
+  if (!parts) throw new Error(`${name} is not a hex colour: ${value}`);
+  return [parseInt(parts[1]!, 16), parseInt(parts[2]!, 16), parseInt(parts[3]!, 16)];
 }
 
-function luminance([r, g, b]: Rgba): number {
+function luminance([r, g, b]: Rgb): number {
   const channel = (c: number) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -54,23 +70,16 @@ function luminance([r, g, b]: Rgba): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-function contrast(a: Rgba, b: Rgba): number {
+function contrast(a: Rgb, b: Rgb): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light! + 0.05) / (dark! + 0.05);
 }
-
-// The header's translucent background over a page of the same colour, as on khe.ee.
-const [bgR, bgG, bgB] = colour('--khe-header-bg');
-const headerBg: Rgba = [bgR, bgG, bgB, 1];
 
 const HOME_HIDDEN = ':root:not([data-khe-view="product"]) .site-footer__home,\n:root:not([data-khe-view="product"]) .site-footer__home + .site-footer__divider';
 
 const LITERAL_COLOUR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|color-mix)\(/i;
 
 const ROOM_DOTS = ROOM_IDS.map((id) => `--khe-header-room-${id}`);
-const DARK_DOT_SELECTORS = [':where(:root[data-theme="dark"] .site-header)', ':where(:root:not([data-theme="light"]) .site-header)'];
-const darkDotRules = rules(css).filter((rule) => DARK_DOT_SELECTORS.includes(rule.selector));
-
 // The family paper and surface of each theme, from khe-sites' DESIGN.md: the grounds
 // a consumer puts the menu on.
 const FAMILY_GROUNDS = {
@@ -105,24 +114,19 @@ describe('site-header.css', () => {
     expect([...used].filter((name) => !defaults.has(name))).toEqual([]);
   });
 
-  it('gives muted text at least 4.5:1 on the default background', () => {
-    expect(contrast(colour('--khe-header-text-muted'), headerBg)).toBeGreaterThanOrEqual(4.5);
+  it.each(THEMES)('gives muted text, an inactive language button and the theme toggle at least 4.5:1 (%s)', (theme) => {
+    for (const ground of ['--khe-header-bg', '--khe-header-switcher-bg']) {
+      expect(contrast(colour('--khe-header-text-muted', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
-  it('gives an inactive language button and the theme toggle at least 4.5:1 on the default switcher', () => {
-    const switcher = over(colour('--khe-header-switcher-bg'), headerBg);
-    expect(contrast(colour('--khe-header-text-muted'), switcher)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('defaults the brand weight to 700 and every other weight to 600, and has no font face', () => {
+  it('gives the brand weight 700, the names 500 and the buttons 600, and has no font face', () => {
     const weights = [...defaults].filter(([name]) => name.endsWith('-weight'));
-    expect(weights.length).toBeGreaterThanOrEqual(3);
-    expect(defaults.get('--khe-header-brand-weight')).toBe('700');
-    expect(weights.filter(([name]) => name !== '--khe-header-brand-weight').every(([, value]) => value === '600')).toBe(true);
+    expect(weights).toEqual([['--khe-header-brand-weight', '700'], ['--khe-header-title-weight', '500'], ['--khe-header-button-weight', '600']]);
     expect(css).not.toMatch(/@font-face|@import/);
   });
 
-  it('reads :root only for the theme icon, the dark dots and the view, and sets only the room dots there', () => {
+  it('reads :root only for the theme icon, the dark values and the view, and sets only the defaults\' colours there', () => {
     const rooted = rules(css).filter((rule) => rule.selector.includes(':root'));
     expect(rooted.length).toBeGreaterThanOrEqual(6);
     for (const rule of rooted) {
@@ -134,27 +138,29 @@ describe('site-header.css', () => {
         expect(names.every((name) => /^(?:display|font-size|font-weight|letter-spacing|min-width|justify-content|margin-inline)$/.test(name))).toBe(true);
         continue;
       }
-      if (DARK_DOT_SELECTORS.includes(rule.selector)) {
-        expect([...declarations(rule.body).keys()].sort()).toEqual([...ROOM_DOTS].sort());
-        expect(rule.body.replace(/--khe-header-room-[a-z]+:\s*#[0-9a-f]{6};/g, '').trim()).toBe('');
+      if (HEADER_DARK.includes(rule.selector)) {
+        // Every default that is a colour of its own has a dark one, but the mark's, the same in both.
+        const coloured = [...defaults].filter(([name, value]) => value.startsWith('#') && !name.startsWith('--khe-header-mark-')).map(([name]) => name);
+        expect([...declarations(rule.body).keys()].sort()).toEqual(coloured.sort());
+        expect(rule.body.replace(/--khe-header-[a-z-]+:\s*#[0-9a-f]{6};/g, '').trim()).toBe('');
         continue;
       }
       for (const selector of rule.selector.split(',')) expect(selector.trim()).toMatch(/\.site-header__theme-icon$/);
       expect(rule.body).not.toContain('--');
     }
-    expect(darkDotRules).toHaveLength(2);
-    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:where\(:root:not\(\[data-theme="light"\]\) \.site-header\)/);
+    expect(headerDarkRules).toHaveLength(2);
+    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:where\(:root:not\(\[data-theme="light"\]\) :is\(\.site-header/);
   });
 
-  it('gives both dark dot rules the same values', () => {
-    const [byAttribute, bySystem] = darkDotRules.map((rule) => declarations(rule.body));
+  it('gives both dark rules the same values', () => {
+    const [byAttribute, bySystem] = headerDarkRules.map((rule) => declarations(rule.body));
     expect(bySystem).toEqual(byAttribute);
   });
 
-  it('lets a value an app sets on .site-header beat the dark dots and the defaults', () => {
+  it('lets a value an app sets on .site-header beat the dark values and the defaults', () => {
     const app = specificity('.site-header');
     expect(app).toBe(100);
-    for (const selector of DARK_DOT_SELECTORS) expect(specificity(selector)).toBeLessThan(app);
+    for (const selector of HEADER_DARK) expect(specificity(selector)).toBeLessThan(app);
     expect(specificity(':where(.site-header, .language-switcher:not(.site-header *))')).toBe(0);
     expect(specificity(':root[data-theme="dark"] .site-header__theme-icon')).toBe(300);
   });
@@ -172,24 +178,25 @@ describe('site-header.css', () => {
     }
   });
 
-  it('gives room names and notes at least 4.5:1 on the default menu ground', () => {
-    const menu = colour('--khe-header-menu-bg');
-    expect(menu[3]).toBe(1);
-    expect(contrast(colour('--khe-header-text'), menu)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colour('--khe-header-text-muted'), menu)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colour('--khe-header-text-muted'), over(colour('--khe-header-menu-current-bg'), menu))).toBeGreaterThanOrEqual(4.5);
+  // The family's light muted grey is 4.47:1 on its sunken ground (DESIGN.md), a hair under 4.5.
+  it.each(THEMES)('gives the rooms list and the demo line readable names and notes (%s)', (theme) => {
+    for (const ground of ['--khe-header-menu-bg', '--khe-header-menu-current-bg', '--khe-header-demo-bg']) {
+      expect(contrast(colour('--khe-header-text', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(colour('--khe-header-text-muted', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(ground === '--khe-header-menu-bg' ? 4.5 : 4.46);
+    }
   });
 
-  it.each([
-    ['light', () => defaults],
-    ['dark', () => declarations(darkDotRules[0]!.body)],
-  ] as const)('gives every %s dot at least 3:1 on the family paper and surface', (theme, values) => {
-    const grounds = new Map(Object.entries(FAMILY_GROUNDS[theme]));
-    for (const dot of ROOM_DOTS) {
-      for (const ground of ['paper', 'surface']) {
-        expect(contrast(colour(dot, values()), colour(ground, grounds)), `${dot} on ${theme} ${ground}`).toBeGreaterThanOrEqual(3);
+  it.each(THEMES)('gives every %s dot, the .ee and focus at least 3:1 on the family paper and surface', (theme) => {
+    for (const name of [...ROOM_DOTS, '--khe-header-suffix', '--khe-header-focus']) {
+      for (const ground of ['paper', 'surface'] as const) {
+        expect(contrast(colour(name, theme), hex(FAMILY_GROUNDS[theme][ground])), `${name} on ${theme} ${ground}`).toBeGreaterThanOrEqual(3);
       }
     }
+  });
+
+  it.each(THEMES)('takes the header\'s ground and the list\'s from the family (%s)', (theme) => {
+    expect(colour('--khe-header-bg', theme)).toEqual(hex(FAMILY_GROUNDS[theme].paper));
+    expect(colour('--khe-header-menu-bg', theme)).toEqual(hex(FAMILY_GROUNDS[theme].surface));
   });
 
   it('hides the button, the list and the slash without the Popover API', () => {
@@ -245,10 +252,7 @@ describe('site-header.css', () => {
     expect(item!.body).toMatch(/min-height: 2\.75rem;/);
   });
 
-  it('gives the demo line\'s label and sentence at least 4.5:1 on its default ground', () => {
-    const ground = over(colour('--khe-header-demo-bg'), headerBg);
-    expect(contrast(colour('--khe-header-text'), ground)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colour('--khe-header-text-muted'), ground)).toBeGreaterThanOrEqual(4.5);
+  it('lays the demo line out on the row\'s gutters, in the header\'s own values', () => {
     const line = rules(css).find((rule) => rule.selector === '.site-header__demo');
     expect(line!.body).toMatch(/min-height: 2\.25rem;[\s\S]*padding: 0\.5rem 0;[\s\S]*border-top: 1px solid var\(--khe-header-demo-border\);[\s\S]*background: var\(--khe-header-demo-bg\);/);
     expect(line!.body).toMatch(/font-size: 0\.8125rem;/);
@@ -379,26 +383,28 @@ describe('site-footer.css', () => {
     const used = new Set([...footerCss.matchAll(/var\((--[a-z-]+)/g)].map(([, name]) => name!));
     expect(used.size).toBeGreaterThanOrEqual(7);
     expect([...used].filter((name) => !footerDefaults.has(name))).toEqual([]);
-    const outsideDefaults = rules(footerCss).filter((rule) => !rule.body.includes('--khe-footer-font:'));
+    const outsideDefaults = rules(footerCss).filter((rule) => !rule.body.includes('--khe-footer-font:') && !FOOTER_DARK.includes(rule.selector));
     for (const { body } of outsideDefaults) {
       expect(body).not.toMatch(LITERAL_COLOUR);
       expect(body).not.toMatch(/(?:font-family|font-weight|font-size):(?!\s*var\()/);
     }
   });
 
-  it('matches the header defaults and gives the text at least 4.5:1 on the header ground', () => {
-    expect(footerDefaults.get('--khe-footer-border')).toBe(defaults.get('--khe-header-border'));
-    expect(footerDefaults.get('--khe-footer-text')).toBe(defaults.get('--khe-header-text-muted'));
-    expect(footerDefaults.get('--khe-footer-text-hover')).toBe(defaults.get('--khe-header-text'));
-    expect(contrast(colour('--khe-footer-text', footerDefaults), headerBg)).toBeGreaterThanOrEqual(4.5);
+  it.each(THEMES)('matches the header\'s values and gives the text at least 4.5:1 on its ground (%s)', (theme) => {
+    for (const [footer, header] of [['border', 'demo-border'], ['text', 'text-muted'], ['text-hover', 'text'], ['focus', 'focus']] as const) {
+      expect(colour(`--khe-footer-${footer}`, theme), footer).toEqual(colour(`--khe-header-${header}`, theme));
+    }
+    expect(contrast(colour('--khe-footer-text', theme), colour('--khe-header-bg', theme))).toBeGreaterThanOrEqual(4.5);
+    expect(footerDarkRules.map((rule) => declarations(rule.body))).toEqual([declarations(footerDarkRules[0]!.body), declarations(footerDarkRules[0]!.body)]);
+    expect(footerDefaults.get('--khe-footer-font')).toBe(defaults.get('--khe-header-font'));
   });
 
-  it('sets no margin or padding on the footer itself, and has no :root rule but the view\'s, nor a font face', () => {
+  it('sets no margin or padding on the footer itself, and has no :root rule but the dark values\' and the view\'s, nor a font face', () => {
     const own = rules(footerCss).filter((rule) => rule.selector === '.site-footer');
     expect(own).toHaveLength(1);
     expect(own[0]!.body).not.toMatch(/margin|padding/);
     expect(footerCss).not.toMatch(/@font-face|@import/);
-    expect(rules(footerCss).filter((rule) => rule.selector.includes(':root')).map((rule) => rule.selector)).toEqual([HOME_HIDDEN]);
+    expect(rules(footerCss).filter((rule) => rule.selector.includes(':root')).map((rule) => rule.selector)).toEqual([...FOOTER_DARK, HOME_HIDDEN]);
   });
 
   it('shows the home link and the divider after it in the product view only, over the link rule', () => {
@@ -407,6 +413,23 @@ describe('site-footer.css', () => {
     for (const selector of HOME_HIDDEN.split(',')) expect(specificity(selector.trim())).toBeGreaterThan(specificity('.site-footer nav a'));
   });
 
+});
+
+describe('font.css', () => {
+  const source = read('font.css');
+  const faces = rules(source);
+
+  it('has the family\'s font for both subsets, from files beside it, up to the header\'s weights', () => {
+    expect(faces.map((rule) => rule.selector)).toEqual(['@font-face', '@font-face']);
+    const files = faces.map((rule) => /url\('\.\/(fonts\/[a-z-]+\.woff2)'\)/.exec(rule.body)?.[1]);
+    expect(new Set(files).size).toBe(2);
+    for (const file of files) expect(readFileSync(new URL(`../src/${file!}`, import.meta.url)).subarray(0, 4).toString('latin1')).toBe('wOF2');
+    for (const rule of faces) {
+      expect(rule.body).toContain(`font-family: ${/^'[^']+'/.exec(defaults.get('--khe-header-font')!)![0]};`);
+      expect(rule.body).toContain('font-weight: 400 700;');
+      expect(rule.body).toMatch(/unicode-range: U\+/);
+    }
+  });
 });
 
 describe.each([

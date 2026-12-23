@@ -34,8 +34,9 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   `dist/design-lint.js` starts with the node shebang
 - `npm test` - the tests only
 - `npm run build` - `dist/`: `tsc -p tsconfig.build.json` plus copies of
-  `src/site-header.css`, `src/site-footer.css` and `src/mark.svg`; `prepack` runs it, so `npm pack` and `npm publish`
-  always ship a fresh build
+  `src/site-header.css`, `src/site-footer.css`, `src/font.css`, `src/fonts/` and
+  `src/mark.svg`; `prepack` runs it, so `npm pack` and `npm publish` always ship a
+  fresh build
 
 ## Layout
 
@@ -43,6 +44,9 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   defaults at the top
 - `src/site-footer.css` - the footer's anatomy; the `--khe-footer-*`
   defaults at the top
+- `src/font.css` and `src/fonts/` - the family's typeface, Familjen Grotesk, as one
+  variable font in two subsets with its `OFL.txt`; an app imports it as
+  `@khelias/ui/font.css` beside the header, which loads no font itself
 - `src/mark.svg` - the KHE.ee mark as a standalone file with literal
   colours, shipped as `@khelias/ui/mark.svg`; khe-sites' build copies it to
   `/logo.svg`, the tab icon, so its `viewBox` is cropped close to the block.
@@ -170,18 +174,19 @@ between flex and grid items, so hidden text would read "Kodu , Avaleht".
 ## Tokens
 
 Every colour, border, radius, font family, width and weight is a
-`--khe-header-*` property. The defaults (khe.ee's former dark teal, the
-brand's weight 700, the others 600) sit on
-`:where(.site-header, .language-switcher:not(.site-header *))`,
+`--khe-header-*` property. The defaults are the KHE family's values, from
+khe-sites' `DESIGN.md`, in both themes, and khe-sites' check compares them
+([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md) point 4).
+They sit on `:where(.site-header, .language-switcher:not(.site-header *))`,
 so they cost no specificity and a value an app sets on `.site-header`
-reaches the switcher inside it. Apps set their palette on `.site-header`
-(and on a standalone `.language-switcher`), never on `:root`. The package
-loads no fonts. Its `:root` selectors pick the theme toggle's icon from
-`<html data-theme>` or the system setting, so the icon is right before any
-script runs, and set the dark values of the room dots
-(`--khe-header-room-<id>`) under `:root[data-theme="dark"]` and the dark
-media query, wrapped whole in `:where()` so an app's value on
-`.site-header` still wins; no other custom property is set there
+reaches the switcher inside it. An app sets its room's accent
+(`--khe-header-suffix`, which the focus ring follows) and its own
+differences, such as `--khe-header-max-width`, on `.site-header` (and on a
+standalone `.language-switcher`), never on `:root`. The `:root` selectors
+pick the theme toggle's icon from `<html data-theme>` or the system setting,
+so the icon is right before any script runs, and set the dark values on the
+header under `:root[data-theme="dark"]` and the dark media query, wrapped
+whole in `:where()` so an app's value on `.site-header` still wins
 ([docs/decisions/004](docs/decisions/004-rooms-menu-as-a-native-popover.md) point 4).
 The product view's selectors, under `:root[data-khe-view="product"]`, set
 only `display` on the mark, the rooms button and list, the slash and the
@@ -191,14 +196,15 @@ hides the home link and the divider after it outside that view. The demo line si
 on `--khe-header-demo-bg`, under the header's border, its label in
 `--khe-header-text`, its sentence in `--khe-header-text-muted`, its link in
 `--khe-header-text`, underlined and `nowrap` so it wraps whole after the
-sentence, all 4.5:1 or more on the default. The header adds `padding-top: env(safe-area-inset-top)` so installed apps
+sentence, read against it by the tests. The header adds `padding-top: env(safe-area-inset-top)` so installed apps
 clear the status bar without per-app overrides; `--host-h` and the rooms
 menu's `top` and `max-height` include it too. The menu has
 `--khe-header-menu-radius`, `-bg`, `-border`, `-shadow` and `-current-bg`;
 its names use `--khe-header-text`, its notes `--khe-header-text-muted`. The
 header fills its container; a page that puts it inside a padded container
 makes it full-bleed itself. Muted text, inactive-button and menu text
-contrast stay at 4.5:1 or more against the defaults, and every dot at 3:1
+contrast stay at 4.5:1 or more against the defaults (muted on the menu's
+current row and the demo line is 4.47:1 in light), and every dot at 3:1
 on the family paper and surface of its theme (tests read them from the
 CSS); a new property needs a default and is used through `var()` only. The
 toggle uses the switcher's border and background tokens (a fixed 50% radius,
@@ -242,24 +248,17 @@ API keeps the text, since it has no rooms button.
 The theme toggle is a 2.75rem filled circle and the switcher a 2.75rem pill with
 2.25rem buttons, whose `::after` grows each to 44px (outward only, short of the
 toggle across the row's 0.5rem gap). Both take `--khe-header-switcher-bg` and
-`-border`; an app sets the border and the line under the header
-(`--khe-header-border`) transparent for the retk look, which this package leaves
-to colours. The demo line's divider is `--khe-header-demo-border`, so it can
+`-border`; that border and the line under the header (`--khe-header-border`)
+are transparent. The demo line's divider is `--khe-header-demo-border`, so it can
 stay while the header's own rule goes.
 
 The footer's colours, border, font, sizes and weight are `--khe-footer-*`
-properties with defaults on `:where(.site-footer)` matching the header's
-(text 4.5:1 or more on the header's default ground, a test checks). Its
+properties with the family's values as defaults on `:where(.site-footer)`, in
+both themes (text 4.5:1 or more on the header's ground, a test checks). Its
 layout is a split row (links start-aligned, lines end-aligned; stacked
 start-aligned at 520px and below) under a 1px `--khe-footer-border`. Apps
 set its tokens on `.site-footer` and place the footer themselves: the
 package sets no margin or padding on it.
-
-The package carries the anatomy; apart from the room dots its defaults are
-not the KHE family's values. The dots are the room accents of khe-sites'
-`DESIGN.md` in both themes, which khe-sites' check compares; each consumer
-sets the other family values from `DESIGN.md` on `.site-header`
-([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md)).
 
 The decisions behind this shape: [docs/decisions/001](docs/decisions/001-light-dom-markup-and-custom-properties.md)
 and, for the rooms menu, the theme toggle and the footer,

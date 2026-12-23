@@ -28,8 +28,11 @@ scripts and styles only.
 4. **Styling through `--khe-header-*` custom properties** in
    `@khelias/ui/site-header.css`. The package owns anatomy, sizes and
    states; every colour, border, radius, font family, width and weight is a
-   property with khe.ee's values as defaults. An app sets its own on
-   `.site-header`, never on `:root`. The package loads no fonts.
+   property with the KHE family's values as defaults, light and dark (amended
+   2026-12-23, 0.15.0). An app sets its own on
+   `.site-header`, never on `:root`. The header's CSS loads no font: the
+   family's typeface is a file of its own, `@khelias/ui/font.css`, which an
+   app imports beside it.
 5. **Locale state stays in the app.** The string renderer has no behaviour;
    the React component is controlled (`activeLocale` in,
    `onLocaleChange(code)` out).

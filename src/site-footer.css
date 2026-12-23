@@ -1,18 +1,35 @@
 /* The KHE site footer: anatomy only. Every colour, font, size and weight is a
    --khe-footer-* custom property; an app sets its values on .site-footer and
    places the footer itself (margins, padding, position on the page). The
-   defaults match the header's. Loads no fonts. The :root selector shows the home
-   link in the product view only (estate ADR-035 point 11). */
+   defaults are the family's, as the header's, light and dark. Loads no fonts. The
+   :root selectors set the dark values and show the home link in the product view
+   only (estate ADR-035 point 11). */
 
 :where(.site-footer) {
   --khe-footer-font: 'Familjen Grotesk', system-ui, sans-serif;
   --khe-footer-size: 0.75rem;
   --khe-footer-weight: 400;
-  --khe-footer-border: rgba(255, 255, 255, 0.07);
-  --khe-footer-text: #7f8a86;
-  --khe-footer-text-hover: #f5f7f6;
-  --khe-footer-focus: rgba(94, 234, 212, 0.3);
+  --khe-footer-border: #e2e2db;
+  --khe-footer-text: #666b6e;
+  --khe-footer-text-hover: #111315;
+  --khe-footer-focus: #d12839;
   --khe-footer-icon-size: 0.875rem;
+}
+
+:where(:root[data-theme="dark"] .site-footer) {
+  --khe-footer-border: #252a2d;
+  --khe-footer-text: #8b928f;
+  --khe-footer-text-hover: #f1f2ee;
+  --khe-footer-focus: #f65d65;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"]) .site-footer) {
+    --khe-footer-border: #252a2d;
+    --khe-footer-text: #8b928f;
+    --khe-footer-text-hover: #f1f2ee;
+    --khe-footer-focus: #f65d65;
+  }
 }
 
 /* A page's own element reset may not reach the footer; this one has no specificity. */

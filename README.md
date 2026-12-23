@@ -21,9 +21,9 @@ KHE apps are separate repos on separate stacks that share one family
 chrome
 ([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md)).
 A header or footer built in each app drifts, and a fix reaches one copy at a
-time, so the anatomy, sizes and states live here, and each app sets the
-family colours through CSS custom properties and moves to a new release
-when it chooses
+time, so the anatomy, the family's colours and its typeface live here, and
+each app sets its own accent through a CSS custom property and moves to a new
+release when it chooses
 ([estate ADR-014](https://github.com/khelias/khe-architecture/blob/main/decisions/014-shared-ui-packages.md)).
 
 Each part comes as an HTML-string renderer, for a page built without a
@@ -67,4 +67,5 @@ a version and moves to a new one in its own commit.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). The typeface, Familjen Grotesk, is under the
+[SIL Open Font License](src/fonts/OFL.txt).

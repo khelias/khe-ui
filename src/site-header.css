@@ -1,43 +1,45 @@
 /* The KHE site header: anatomy, sizes and states. Every colour, border, radius,
-   font family, width and weight is a --khe-header-* custom property; an app sets
-   its palette on .site-header (and on a standalone .language-switcher, if it has
-   one). The defaults are khe.ee's dark teal, except the room dots, which are
-   the family's room accents (estate ADR-035 point 4). Loads no fonts. The :root selectors
-   pick the theme toggle's icon and the dark dot values, and show the product view
-   (estate ADR-035 point 11). */
+   font family, width and weight is a --khe-header-* custom property. The defaults are
+   the KHE family's values (khe-sites DESIGN.md, estate ADR-035 point 4), light here and
+   dark below; an app sets its room's accent (--khe-header-suffix) and its own
+   differences on .site-header (and on a standalone .language-switcher, if it has one).
+   Loads no fonts: font.css has them. The :root selectors pick the theme toggle's icon and
+   the dark values, and show the product view (estate ADR-035 point 11). */
 
 /* The defaults sit on the header and on a switcher outside one, not on the switcher
    inside, so values an app sets on .site-header reach it. */
 :where(.site-header, .language-switcher:not(.site-header *)) {
   --khe-header-font: 'Familjen Grotesk', system-ui, sans-serif;
   --khe-header-title-font: var(--khe-header-font);
-  --khe-header-max-width: 1180px;
+  --khe-header-max-width: 1080px;
   --khe-header-z: 60;
-  --khe-header-bg: rgba(7, 9, 9, 0.86);
-  --khe-header-blur: 18px;
-  --khe-header-border: rgba(255, 255, 255, 0.07);
-  --khe-header-text: #f5f7f6;
-  --khe-header-text-muted: #7f8a86;
-  --khe-header-focus: rgba(94, 234, 212, 0.3);
+  --khe-header-bg: #f6f6f2;
+  --khe-header-blur: 0px;
+  --khe-header-border: transparent;
+  --khe-header-text: #111315;
+  --khe-header-text-muted: #666b6e;
+  --khe-header-focus: var(--khe-header-suffix);
 
   --khe-header-brand-weight: 700;
   --khe-header-brand-radius: 6px;
-  --khe-header-suffix: #fb4b57;
+  --khe-header-suffix: #d12839;
   /* The mark's three faces and the ink of its letters: the same in both themes. */
   --khe-header-mark-top: #d12839;
   --khe-header-mark-left: #ab1c2c;
   --khe-header-mark-right: #7d1220;
   --khe-header-mark-ink: #f6f6f2;
 
-  --khe-header-title-weight: 600;
+  --khe-header-title-weight: 500;
 
+  /* The rooms list floats over the page, so it alone has a soft shadow. */
   --khe-header-menu-radius: 10px;
-  --khe-header-menu-bg: #0b0e0e;
-  --khe-header-menu-border: rgba(255, 255, 255, 0.1);
-  --khe-header-menu-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
-  --khe-header-menu-current-bg: rgba(94, 234, 212, 0.07);
-  --khe-header-demo-bg: #0b0e0e;
-  --khe-header-demo-border: rgba(255, 255, 255, 0.07);
+  --khe-header-menu-bg: #ffffff;
+  --khe-header-menu-border: #c6c6bd;
+  --khe-header-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
+  --khe-header-menu-current-bg: #eaeae4;
+  /* A demo's line under the row: neutral, no room accent. */
+  --khe-header-demo-bg: #eaeae4;
+  --khe-header-demo-border: #e2e2db;
   /* The room accents of khe-sites' DESIGN.md, light here, dark below. */
   --khe-header-room-home: #d12839;
   --khe-header-room-games: #8a5b12;
@@ -48,19 +50,30 @@
   --khe-header-room-server: #1f685c;
 
   --khe-header-switcher-radius: 999px;
-  --khe-header-switcher-border: rgba(255, 255, 255, 0.045);
-  --khe-header-switcher-bg: rgba(255, 255, 255, 0.018);
-  --khe-header-button-radius: 6px;
+  --khe-header-switcher-border: transparent;
+  --khe-header-switcher-bg: #ecece5;
+  --khe-header-button-radius: 999px;
   --khe-header-button-weight: 600;
   --khe-header-button-tracking: 0;
-  --khe-header-button-pressed-text: var(--khe-header-text);
-  --khe-header-button-pressed-bg: rgba(94, 234, 212, 0.07);
-  --khe-header-button-pressed-border: rgba(94, 234, 212, 0.18);
+  --khe-header-button-pressed-text: #f6f6f2;
+  --khe-header-button-pressed-bg: var(--khe-header-text);
+  --khe-header-button-pressed-border: var(--khe-header-text);
 }
 
-/* The dark room dots follow <html data-theme>, else the system setting, like the
+/* The dark values follow <html data-theme>, else the system setting, like the
    toggle's icon. Wrapped whole in :where(), so a value an app sets on .site-header wins. */
-:where(:root[data-theme="dark"] .site-header) {
+:where(:root[data-theme="dark"] :is(.site-header, .language-switcher:not(.site-header *))) {
+  --khe-header-bg: #0c0e0f;
+  --khe-header-text: #f1f2ee;
+  --khe-header-text-muted: #8b928f;
+  --khe-header-suffix: #f65d65;
+  --khe-header-menu-bg: #15181a;
+  --khe-header-menu-border: #3d4448;
+  --khe-header-menu-current-bg: #1d2124;
+  --khe-header-demo-bg: #1d2124;
+  --khe-header-demo-border: #252a2d;
+  --khe-header-switcher-bg: #202528;
+  --khe-header-button-pressed-text: #0c0e0f;
   --khe-header-room-home: #f65d65;
   --khe-header-room-games: #e2b253;
   --khe-header-room-house: #70c3ff;
@@ -71,7 +84,18 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :where(:root:not([data-theme="light"]) .site-header) {
+  :where(:root:not([data-theme="light"]) :is(.site-header, .language-switcher:not(.site-header *))) {
+    --khe-header-bg: #0c0e0f;
+    --khe-header-text: #f1f2ee;
+    --khe-header-text-muted: #8b928f;
+    --khe-header-suffix: #f65d65;
+    --khe-header-menu-bg: #15181a;
+    --khe-header-menu-border: #3d4448;
+    --khe-header-menu-current-bg: #1d2124;
+    --khe-header-demo-bg: #1d2124;
+    --khe-header-demo-border: #252a2d;
+    --khe-header-switcher-bg: #202528;
+    --khe-header-button-pressed-text: #0c0e0f;
     --khe-header-room-home: #f65d65;
     --khe-header-room-games: #e2b253;
     --khe-header-room-house: #70c3ff;

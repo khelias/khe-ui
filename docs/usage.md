@@ -10,8 +10,8 @@ the design check. The markup contract and the tokens in full are in
 npm install @khelias/ui
 ```
 
-Load `@khelias/ui/site-header.css` once, then render the header with either
-renderer.
+Load `@khelias/ui/font.css` (the typeface) and `@khelias/ui/site-header.css`
+once, then render the header with either renderer.
 
 ## HTML string, for a page built without a framework
 
@@ -36,6 +36,7 @@ re-rendering calls `setRoomsLocale(document, locale)` from
 ## React
 
 ```jsx
+import '@khelias/ui/font.css';
 import '@khelias/ui/site-header.css';
 import { SiteHeader } from '@khelias/ui/react';
 
@@ -139,11 +140,13 @@ const html = renderSiteFooter({
 
 ## Theming
 
+The defaults are the family's look, light and dark. An app sets its room's
+accent and what differs in its layout:
+
 ```css
 .site-header {
-  --khe-header-bg: #fffaf2;
-  --khe-header-text: #1f2328;
-  --khe-header-text-muted: #59606a;
+  --khe-header-suffix: var(--accent);
+  --khe-header-max-width: 1180px;
 }
 ```
 

@@ -82,6 +82,7 @@ describe('setRoomsLocale', () => {
       locales: [{ code: 'en', label: 'EN' }],
       activeLocale: 'en',
       languageLabel: 'Language',
+      demo: { note: 'Demo', href: 'https://example.org/' },
     };
     const menu = (doc: ParentNode) => ['.site-header__rooms', '.site-header__rooms-menu', '.site-header__title'].map((part) => doc.querySelector(part)!.outerHTML).join('');
     const fresh = parse(renderSiteHeader({ ...options, rooms: { current: 'games', locale: 'et' } }));

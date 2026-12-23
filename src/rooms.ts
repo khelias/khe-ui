@@ -81,6 +81,9 @@ export const MENU_ROOMS: readonly Room[] = ROOMS.filter((room) => room.id !== 'g
 /** The list's accessible name, also the end of the button's, after the room name. */
 export const ROOMS_LABEL: Readonly<Record<RoomLocale, string>> = { et: 'Toad', en: 'Rooms' };
 
+/** @internal A demo's link to the real site, at the end of its menu (docs/decisions/006). */
+export const FAMILY_LINK_LABEL: Readonly<Record<RoomLocale, string>> = { et: 'Pere sisselogimine →', en: 'Family sign-in →' };
+
 /** @internal Shared with the renderers; not part of the contract. */
 export function checkedRoomLocale(locale: string): RoomLocale {
   if (locale !== 'et' && locale !== 'en') throw new TypeError(`rooms: unknown locale ${locale}`);
@@ -121,7 +124,7 @@ export function roomHref(room: RoomId, locale: RoomLocale): string {
  * Rewrites a rendered rooms menu inside `root` to `locale`: the button's and the menu's
  * labels, every room's name, label and href, and the header's own name where it is the
  * room's (`data-khe-room` on the title). An href an app set itself stays
- * (`data-khe-room-own`). For a page that switches language without re-rendering the header.
+ * (`data-khe-room-own`), and a demo's family link changes only its words. For a page that switches language without re-rendering the header.
  */
 export function setRoomsLocale(root: ParentNode, locale: RoomLocale): void {
   const lang = checkedRoomLocale(locale);
@@ -134,6 +137,7 @@ export function setRoomsLocale(root: ParentNode, locale: RoomLocale): void {
   for (const { element, room } of buttons) element.setAttribute('aria-label', roomsButtonName(room, lang));
   for (const menu of root.querySelectorAll('.site-header__rooms-menu')) menu.setAttribute('aria-label', ROOMS_LABEL[lang]);
   for (const { element, room } of items) element.setAttribute('aria-label', roomItemName(room, lang));
+  for (const link of root.querySelectorAll('.site-header__demo-link')) link.textContent = FAMILY_LINK_LABEL[lang];
   for (const { element, room } of [...items, ...titles]) {
     const name = element.querySelector('.site-header__room-name, .site-header__title-text');
     if (name) name.textContent = room.name[lang];

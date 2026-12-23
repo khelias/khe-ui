@@ -1,4 +1,4 @@
-import { MENU_ROOMS, ROOMS_LABEL, type Room, type RoomId, type RoomLocale, checkedRoomLocale, hrefWithLang, roomById, roomItemName, roomsButtonName } from './rooms.js';
+import { FAMILY_LINK_LABEL, MENU_ROOMS, ROOMS_LABEL, type Room, type RoomId, type RoomLocale, checkedRoomLocale, hrefWithLang, roomById, roomItemName, roomsButtonName } from './rooms.js';
 import { checkedProductRoot } from './view.js';
 
 /** Extra attributes for one part of a component, rendered after the part's own. */
@@ -130,14 +130,12 @@ export interface SiteHeaderRooms {
   readonly currentHref?: string;
 }
 
-/** The demo line under the header (estate ADR-035 point 11): what the demo shows and what stays private. */
+/** What a demo's header says of it (estate ADR-035 point 11, docs/decisions/006). */
 export interface SiteHeaderDemo {
-  /** e.g. `Demo`. */
-  readonly label: string;
-  /** One sentence. */
+  /** Two or three words under the page's name, e.g. `Made-up house`. */
   readonly note: string;
-  /** A link to the real site after the sentence, labelled for the family (docs/decisions/006). */
-  readonly link?: { readonly href: string; readonly label: string };
+  /** The real site, for the family's link at the end of the rooms menu. */
+  readonly href: string;
 }
 
 /**
@@ -157,12 +155,8 @@ export interface SiteHeaderPartAttrs {
   readonly title?: Attrs;
   readonly theme?: Attrs;
   readonly switcher?: Attrs;
-  /** The demo line's label, only with `demo`. */
-  readonly demoLabel?: Attrs;
-  /** The demo line's sentence, only with `demo`. */
-  readonly demoText?: Attrs;
-  /** The demo line's link, only with `demo.link`. */
-  readonly demoLink?: Attrs;
+  /** The note under a demo's name, only with `demo`. */
+  readonly demoNote?: Attrs;
 }
 
 /**
@@ -183,13 +177,13 @@ export interface SiteHeaderBaseOptions<Node, Code extends string = string> {
   readonly languageLabel: string;
   /** Over a page laid out with `position: fixed`; see `--host-h` in the CSS. */
   readonly fixed?: boolean;
-  /** A demo's line under the header, shown in the frame view; needs `rooms`. */
+  /** A demo's note and family link, shown in the frame view; needs `rooms` and a title. */
   readonly demo?: SiteHeaderDemo;
   readonly product?: SiteHeaderProduct;
   readonly attrs?: SiteHeaderPartAttrs;
 }
 
-const HEADER_PARTS = ['brand', 'rooms', 'title', 'theme', 'switcher', 'demoLabel', 'demoText', 'demoLink'] as const;
+const HEADER_PARTS = ['brand', 'rooms', 'title', 'theme', 'switcher', 'demoNote'] as const;
 
 const logoAttrs = (room: RoomId): Pairs => [
   ['class', 'site-header__logo'],
@@ -269,8 +263,9 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
   const room = rooms && rooms.current !== 'home' ? roomById(rooms.current) : undefined;
   // The product view shows only the title on the left, so a product needs one.
   if (product && !context && !room) throw new TypeError('site-header: product without a title');
-  if ((attrs.demoLabel || attrs.demoText) && !demo) throw new TypeError('site-header: attrs.demoLabel or attrs.demoText without demo');
-  if (attrs.demoLink && !demo?.link) throw new TypeError('site-header: attrs.demoLink without demo.link');
+  // The note stands under the title.
+  if (demo && !context && !room) throw new TypeError('site-header: demo without a title');
+  if (attrs.demoNote && !demo) throw new TypeError('site-header: attrs.demoNote without demo');
   const part = (name: string, own: Pairs, extra: Attrs | undefined) => withAttrs('site-header', name, own, extra);
   const headerClass = fixed ? 'site-header site-header--fixed' : 'site-header';
   const contextHref: Pairs = context?.href === undefined ? [] : [['href', checkedHref('site-header', 'context', context.href)]];
@@ -326,23 +321,14 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
       ],
       attrs.switcher,
     ),
-    demo: demo && {
-      line: [
-        ['class', 'site-header__demo'],
-        ['role', 'note'],
-      ] as Pairs,
-      label: { attrs: part('demoLabel', [['class', 'site-header__demo-label']], attrs.demoLabel), text: demo.label },
-      text: { attrs: part('demoText', [['class', 'site-header__demo-text']], attrs.demoText), text: demo.note },
-      link: demo.link && {
-        attrs: part(
-          'demoLink',
-          [
-            ['class', 'site-header__demo-link'],
-            ['href', checkedHref('site-header', 'demo.link', demo.link.href)],
-          ],
-          attrs.demoLink,
-        ),
-        text: demo.link.label,
+    demo: demo && rooms && {
+      note: { attrs: part('demoNote', [['class', 'site-header__demo-note']], attrs.demoNote), text: demo.note },
+      link: {
+        attrs: [
+          ['class', 'site-header__demo-link'],
+          ['href', checkedHref('site-header', 'demo', demo.href)],
+        ] as Pairs,
+        text: FAMILY_LINK_LABEL[checkedRoomLocale(rooms.locale)],
       },
     },
     buttons: locales.map(({ code, label, attrs: extra }) => ({

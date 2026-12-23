@@ -17,9 +17,9 @@ The same ADR (points 6 and 7) puts the theme toggle, the theme rules and
 the footer here, and
 [estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md)
 the rooms menu, the room list and the design check, and
-(point 11) the demo line and the product view of a product page;
-[docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md) adds the
-demo line's link to the real site.
+(point 11) a demo's note and the product view of a product page;
+[docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md) puts the
+note under the demo's name and its link to the real site in the menu.
 
 npm, Node 26 (`.nvmrc`, `engine-strict`), TypeScript 7 compiled by plain
 `tsc`, Vitest with happy-dom for the tests that need a DOM. No runtime
@@ -70,8 +70,8 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
 - `src/rooms.ts` - the rooms in order (`ROOM_IDS`, `ROOMS`, `ROOMS_LABEL`), the
   menu's nine (`MENU_ROOMS`: the front page's eight boxes and the front page; the
   games hub has a name and a logo but no box), `roomHref(room, locale)` with
-  `?lang=`, and `setRoomsLocale(root, locale)`, which rewrites a rendered menu and
-  the room's name after it for a page that switches language
+  `?lang=`, and `setRoomsLocale(root, locale)`, which rewrites a rendered menu, a
+  demo's family link and the room's name after it for a page that switches language
   without re-rendering. Imports nothing and touches no DOM at load, like
   `theme.ts`: khe-sites copies `dist/rooms.js` as it is
 - `src/view.ts` - `viewInitScript(root)`, the inline pre-paint script of
@@ -127,13 +127,19 @@ the tests and the consumers' checks:
   `aria-label` (the name, ", " and the note) and, for the current room,
   `aria-current="true"`; it holds `span.site-header__room-box`
   (`aria-hidden="true"`; its logo inside, but none for `home`) and
-  `span.site-header__room-name`. No rooms parts without `rooms`
+  `span.site-header__room-name`. With `demo`, `a.site-header__demo-link` with
+  `href` (`demo.href`, through the same `javascript:` check as the other hrefs) follows
+  the `ul` inside the `nav`, its words the package's own per `locale`. No rooms parts without `rooms`
 - the title, with `context` or with `rooms` on any room but `home`: a
   `strong.site-header__title`, or an `a` with `href`, holding, with `rooms`, the
   room's `span.site-header__logo` (`data-khe-logo`, `aria-hidden="true"`) and
   `span.site-header__title-text`. `context` names it and makes it a link with
   `context.href`; without `context` it is the room's own name with `data-khe-room`,
-  linking to the room or to `currentHref` (then `data-khe-room-own=""`)
+  linking to the room or to `currentHref` (then `data-khe-room-own=""`). With `demo`
+  (which needs `rooms` and a title), a space and `span.site-header__demo-note` (`note`)
+  follow the text ([docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md)).
+  The space is real text, not indentation, so the parity test's `normalise` strips only
+  whitespace across a line break
 - `div.site-header__actions`: the React `actions`, then with
   `themeToggle` the `button.site-header__theme` with `type="button"`,
   `aria-label` and `aria-pressed` (`"false"` from the string renderer, the
@@ -143,20 +149,10 @@ the tests and the consumers' checks:
   `div.language-switcher` with `role="group"` and `aria-label`, holding one
   `button` per locale with `type="button"`, `data-lang-option` and
   `aria-pressed`
-- with `demo` (which needs `rooms`), after `div.site-header__inner` and
-  inside the `header`: `p.site-header__demo` with `role="note"`, holding
-  `span.site-header__demo-inner`, which holds
-  `strong.site-header__demo-label` (`label`) and
-  `span.site-header__demo-body`, holding `span.site-header__demo-text`
-  (`note`) and, with `demo.link`, a space and `a.site-header__demo-link`
-  with `href` (through the same `javascript:` check as the other hrefs;
-  [docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md)). The space is real text, not indentation, so the parity
-  test's `normalise` strips only whitespace across a line break
 - `attrs` adds attributes after each part's own: `brand`, `rooms` (the
   button, only with `rooms`), `title` (the text, so a page script that
   writes it leaves the logo), `theme` (only with `themeToggle`),
-  `switcher`, and `demoLabel` and `demoText` (only with `demo`) and
-  `demoLink` (only with `demo.link`), and each
+  `switcher`, and `demoNote` (only with `demo`), and each
   locale's `attrs` on its button. Only `data-*`, `aria-*`, `id`,
   `lang`, `dir`, `title` and `translate`, never one the part sets itself
 
@@ -197,20 +193,19 @@ whole in `:where()` so an app's value on `.site-header` still wins
 ([docs/decisions/004](docs/decisions/004-rooms-menu-as-a-native-popover.md) point 4).
 The product view's selectors, under `:root[data-khe-view="product"]`, set
 only `display` on the mark, the rooms button and menu and the
-demo line, and the title's size, weight and tracking, the brand's, since it
+demo note, and the title's size, weight and tracking, the brand's, since it
 leads the row in the mark's place (estate ADR-035 point 11); the footer's
-hides the home link and the divider after it outside that view. The demo line sits
-on `--khe-header-demo-bg`, under the header's border, its label in
-`--khe-header-text`, its sentence in `--khe-header-text-muted`, its link in
-`--khe-header-text`, underlined and `nowrap` so it wraps whole after the
-sentence, read against it by the tests. The header adds `padding-top: env(safe-area-inset-top)` so installed apps
+hides the home link and the divider after it outside that view. The demo
+note is a second line beside the logo in `--khe-header-text-muted`, and a test keeps
+the two lines within the row's 2.75rem, so a demo's header is as tall as any other.
+The header adds `padding-top: env(safe-area-inset-top)` so installed apps
 clear the status bar without per-app overrides; `--host-h` and the rooms
 menu's `top` and `max-height` include it too. The menu has
 `--khe-header-menu-radius`, `-bg`, `-border`, `-shadow` and `-current-bg`;
 its names and the current box's outline use `--khe-header-text`. The
 header fills its container; a page that puts it inside a padded container
 makes it full-bleed itself. Muted text, inactive-button and menu text
-contrast stay at 4.5:1 or more against the defaults (muted on the demo line is 4.47:1 in
+contrast stay at 4.5:1 or more against the defaults (muted on the menu's current ground is 4.47:1 in
 light), and the `.ee` and the focus ring at 3:1 on the family paper and
 surface of each theme (tests read them from the CSS); a new property needs a default and is used through `var()` only. The
 toggle uses the switcher's border and background tokens (a fixed 50% radius,
@@ -226,9 +221,8 @@ height out per width, since `--host-h` sits on `html` and cannot read a
 property of the header; a test holds them to it.
 
 The menu opens in the top layer at `position: fixed`, just below the inner
-row (the heights `--host-h` defaults to), so over a demo line; with `fixed`
-below `--host-h` itself, which takes in the demo line once the page
-measures it. It opens at the inner row's start, or under the button where anchor positioning works.
+row (the heights `--host-h` defaults to), and with `fixed`
+below `--host-h` itself. It opens at the inner row's start, or under the button where anchor positioning works.
 Without the Popover API the button and the menu are hidden. The name
 ellipsizes down to the logo when the row is short; the mark, the chevron's
 44px button, the logo, the toggle and the switcher never shrink. The list's
@@ -251,8 +245,7 @@ The theme toggle is a 2.75rem filled circle and the switcher a 2.75rem pill with
 2.25rem buttons, whose `::after` grows each to 44px (outward only, short of the
 toggle across the row's 0.5rem gap). Both take `--khe-header-switcher-bg` and
 `-border`; that border and the line under the header (`--khe-header-border`)
-are transparent. The demo line's divider is `--khe-header-demo-border`, so it can
-stay while the header's own rule goes.
+are transparent. The line over the menu's family link is `--khe-header-menu-divider`.
 
 The footer's colours, border, font, sizes and weight are `--khe-footer-*`
 properties with the family's values as defaults on `:where(.site-footer)`, in

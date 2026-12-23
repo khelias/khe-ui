@@ -37,9 +37,8 @@
   --khe-header-menu-border: #c6c6bd;
   --khe-header-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
   --khe-header-menu-current-bg: #eaeae4;
-  /* A demo's line under the row: neutral, no room accent. */
-  --khe-header-demo-bg: #eaeae4;
-  --khe-header-demo-border: #e2e2db;
+  /* Over a demo's family link, at the end of the menu. */
+  --khe-header-menu-divider: #e2e2db;
 
   --khe-header-switcher-radius: 999px;
   --khe-header-switcher-border: transparent;
@@ -62,8 +61,7 @@
   --khe-header-menu-bg: #15181a;
   --khe-header-menu-border: #3d4448;
   --khe-header-menu-current-bg: #1d2124;
-  --khe-header-demo-bg: #1d2124;
-  --khe-header-demo-border: #252a2d;
+  --khe-header-menu-divider: #252a2d;
   --khe-header-switcher-bg: #202528;
   --khe-header-button-pressed-text: #0c0e0f;
 }
@@ -77,8 +75,7 @@
     --khe-header-menu-bg: #15181a;
     --khe-header-menu-border: #3d4448;
     --khe-header-menu-current-bg: #1d2124;
-    --khe-header-demo-bg: #1d2124;
-    --khe-header-demo-border: #252a2d;
+    --khe-header-menu-divider: #252a2d;
     --khe-header-switcher-bg: #202528;
     --khe-header-button-pressed-text: #0c0e0f;
   }
@@ -263,53 +260,32 @@ html:has(.site-header--fixed) {
   transform: rotate(180deg);
 }
 
-/* A demo's line under the row (estate ADR-035 point 11): part of the header, so a sticky or fixed
-   header keeps it and a measured --host-h includes it; neutral, on a ground of its own.
-   The label stays whole and the sentence wraps beside it. */
-.site-header__demo {
-  min-height: 2.25rem;
-  display: flex;
-  align-items: center;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--khe-header-demo-border);
-  background: var(--khe-header-demo-bg);
-  font-size: 0.8125rem;
-  line-height: 1.35;
+/* A demo's note under its name (docs/decisions/006): both beside the logo, inside the row's
+   height, so a demo's header is as tall as any other. */
+.site-header__title:has(> .site-header__demo-note) {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 0;
 }
 
-.site-header__demo-inner {
-  width: min(var(--khe-header-max-width), 100%);
-  display: flex;
-  align-items: baseline;
-  gap: 0.625rem;
-  margin: 0 auto;
-  padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+.site-header__title:has(> .site-header__demo-note) > .site-header__logo {
+  grid-row: 1 / span 2;
 }
 
-.site-header__demo-label {
-  flex-shrink: 0;
-  color: var(--khe-header-text);
-  font-weight: var(--khe-header-title-weight);
-}
-
-.site-header__demo-body {
-  min-width: 0;
-}
-
-.site-header__demo-text {
+.site-header__demo-note {
+  grid-column: 2;
+  overflow: hidden;
   color: var(--khe-header-text-muted);
-}
-
-/* After the sentence, inline, so it wraps whole under the text rather than splitting. */
-.site-header__demo-link {
-  color: var(--khe-header-text);
-  text-decoration: underline;
+  font-family: var(--khe-header-font);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* In the top layer, so the header's own stacking and overflow do not clip it. It opens
-   just below the inner row (whose heights --host-h defaults to), over a demo line, at
-   the row's start;
+   just below the inner row (whose heights --host-h defaults to), at the row's start;
    100% is the viewport without its scrollbar, which 100vw would include. */
 .site-header__rooms-menu {
   position: fixed;
@@ -412,6 +388,20 @@ html:has(.site-header--fixed) {
   font-size: clamp(0.6875rem, 3.3vw, 0.8125rem);
   font-weight: var(--khe-header-title-weight);
   line-height: 1.25;
+}
+
+/* A demo's way on to the real site, for the family. */
+.site-header__demo-link {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.875rem 0 -0.5rem;
+  border-top: 1px solid var(--khe-header-menu-divider);
+  color: var(--khe-header-text);
+  font-size: 0.875rem;
+  font-weight: var(--khe-header-title-weight);
+  text-decoration: none;
 }
 
 /* Under the button rather than at the row's start, where the browser can anchor it;
@@ -583,6 +573,10 @@ html:has(.site-header--fixed) {
   .site-header__room:hover > .site-header__room-box {
     transform: scale(1.03);
   }
+
+  .site-header__demo-link:hover {
+    text-decoration: underline;
+  }
 }
 
 .site-header__brand:focus-visible,
@@ -622,10 +616,6 @@ html:has(.site-header--fixed) {
     margin-inline: -0.75rem -0.95rem;
   }
 
-  .site-header__demo-inner {
-    padding: 0 max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
-  }
-
   .site-header__rooms-menu {
     left: max(0.75rem, env(safe-area-inset-left));
     width: min(25.5rem, 100% - 1.5rem);
@@ -635,7 +625,12 @@ html:has(.site-header--fixed) {
 /* The longest names whole on a 360px phone. */
 @media (max-width: 374px) {
   .site-header__title {
+    gap: 0.3em;
     font-size: 1rem;
+  }
+
+  .site-header__demo-note {
+    font-size: 0.6875rem;
   }
 }
 
@@ -652,8 +647,8 @@ html:has(.site-header--fixed) {
 
 /* The product view (estate ADR-035 point 11): the script from @khelias/ui/view sets the attribute
    before first paint. The app's title leads the row in the mark's place, with its size,
-   weight and tracking; no mark, rooms or demo line. */
-:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo) {
+   weight and tracking; no mark, rooms or demo note. */
+:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note) {
   display: none;
 }
 

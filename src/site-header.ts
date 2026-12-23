@@ -19,7 +19,7 @@ const logo = (attrs: Pairs | undefined) => (attrs ? `${tag('span', attrs)}</span
  */
 export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions<Code>): string {
   const { header, brand, mark, rooms, title, theme, switcher, demo, buttons } = prepareHeader(options);
-  const link = demo?.link ? ` ${tag('a', demo.link.attrs)}${escapeHtml(demo.link.text)}</a>` : '';
+  const note = demo ? ` ${tag('span', demo.note.attrs)}${escapeHtml(demo.note.text)}</span>` : '';
   const lines = [
     tag('header', header),
     '  <div class="site-header__inner">',
@@ -38,10 +38,11 @@ export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions
               `<span class="site-header__room-name">${escapeHtml(item.name)}</span></a></li>`,
           ),
           '      </ul>',
+          ...(demo ? [`      ${tag('a', demo.link.attrs)}${escapeHtml(demo.link.text)}</a>`] : []),
           '    </nav>',
         ]
       : []),
-    ...(title ? [`    ${tag(title.tag, title.attrs)}${logo(title.logo)}${tag('span', title.text)}${escapeHtml(title.name)}</span></${title.tag}>`] : []),
+    ...(title ? [`    ${tag(title.tag, title.attrs)}${logo(title.logo)}${tag('span', title.text)}${escapeHtml(title.name)}</span>${note}</${title.tag}>`] : []),
     '    <div class="site-header__actions">',
     ...(theme ? [`      ${tag('button', theme.attrs)}`, `        ${iconHtml(theme.icon)}`, '      </button>'] : []),
     `      ${tag('div', switcher)}`,
@@ -49,18 +50,6 @@ export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions
     '      </div>',
     '    </div>',
     '  </div>',
-    ...(demo
-      ? [
-          `  ${tag('p', demo.line)}`,
-          '    <span class="site-header__demo-inner">',
-          `      ${tag('strong', demo.label.attrs)}${escapeHtml(demo.label.text)}</strong>`,
-          '      <span class="site-header__demo-body">',
-          `        ${tag('span', demo.text.attrs)}${escapeHtml(demo.text.text)}</span>${link}`,
-          '      </span>',
-          '    </span>',
-          '  </p>',
-        ]
-      : []),
     '</header>',
   ];
   return indented('site-header', lines, options.indent);

@@ -45,16 +45,9 @@ const fixtures: Record<string, SiteHeaderOptions> = {
     fixed: true,
     rooms: { current: 'stories', locale: 'et' },
     context: { title: 'Unejänku' },
-    demo: { label: 'Demo', note: 'Mõned jutud "kogust" & <muu>' },
+    demo: { note: 'Mõned "jutud" & <muu>', href: 'https://stories.khe.ee/?lang=et&x="1"' },
     product: { root: '/stories/' },
-    attrs: { demoLabel: { 'data-i18n': 'headerDemo' }, demoText: { 'data-i18n': 'headerDemoNoteStories', lang: 'et' } },
-  },
-  'demo with a link': {
-    ...base,
-    rooms: { current: 'stories', locale: 'en' },
-    context: { title: 'Stories' },
-    demo: { label: 'Demo', note: 'Some stories.', link: { href: 'https://stories.khe.ee/?lang=en&x="1"', label: 'For family →' } },
-    attrs: { demoLink: { 'data-i18n': 'headerDemoLink', 'data-link': 'family' } },
+    attrs: { demoNote: { 'data-i18n': 'headerDemoNoteStories', lang: 'et' } },
   },
   'product without demo': { ...base, rooms: games, context: { title: 'Tarkade mängud' }, product: { root: '/study/' } },
   'every attrs part': {
@@ -127,54 +120,42 @@ describe('renderSiteHeader', () => {
     expect(html).toContain('<button type="button" data-lang-option="en" aria-pressed="false" data-x="&quot;q&quot;">EN</button>');
   });
 
-  it('puts the demo line after the inner row, inside the header, and marks a product page', () => {
+  it('puts the demo note after the name, inside the title, and marks a product page', () => {
     const html = normalise(renderSiteHeader(fixtures['demo, product and fixed']!));
     expect(html).toMatch(/^<header class="site-header site-header--fixed" data-khe-product="\/stories\/">/);
     expect(html).toContain(
-      '<p class="site-header__demo" role="note"><span class="site-header__demo-inner">' +
-        '<strong class="site-header__demo-label" data-i18n="headerDemo">Demo</strong>' +
-        '<span class="site-header__demo-body"><span class="site-header__demo-text" data-i18n="headerDemoNoteStories" lang="et">Mõned jutud &quot;kogust&quot; &amp; &lt;muu&gt;</span></span></span></p>',
+      '<span class="site-header__title-text">Unejänku</span> ' +
+        '<span class="site-header__demo-note" data-i18n="headerDemoNoteStories" lang="et">Mõned &quot;jutud&quot; &amp; &lt;muu&gt;</span></strong>',
     );
-    expect(parse(html).querySelector('.site-header__demo-link')).toBeNull();
     const header = parse(html).querySelector('header')!;
-    expect([...header.children].map((child) => `${child.localName}.${child.className}`)).toEqual(['div.site-header__inner', 'p.site-header__demo']);
+    // Read as two words, since the space between them is text.
+    expect(header.querySelector('.site-header__title')!.textContent).toBe('Unejänku Mõned "jutud" & <muu>');
+    expect([...header.children].map((child) => child.className)).toEqual(['site-header__inner']);
     const product = parse(renderSiteHeader(fixtures['product without demo']!)).querySelector('header')!;
     expect(product.getAttribute('data-khe-product')).toBe('/study/');
-    expect(product.querySelector('.site-header__demo')).toBeNull();
+    expect(product.querySelector('.site-header__demo-note')).toBeNull();
     for (const name of ['rooms and a title', 'no rooms (landing)']) {
       const plain = parse(renderSiteHeader(fixtures[name]!)).querySelector('header')!;
       expect(plain.hasAttribute('data-khe-product')).toBe(false);
-      expect(plain.querySelector('.site-header__demo')).toBeNull();
+      expect(plain.querySelector('.site-header__demo-note')).toBeNull();
     }
   });
 
-  it('puts the demo link in the body after the sentence, a space between', () => {
-    const html = normalise(renderSiteHeader(fixtures['demo with a link']!));
-    expect(html).toContain(
-      '<span class="site-header__demo-body"><span class="site-header__demo-text">Some stories.</span> ' +
-        '<a class="site-header__demo-link" href="https://stories.khe.ee/?lang=en&amp;x=&quot;1&quot;" data-i18n="headerDemoLink" data-link="family">For family →</a></span>',
+  it('puts the family link after the list of rooms, inside the menu, in the rooms\' language', () => {
+    expect(normalise(renderSiteHeader(fixtures['demo, product and fixed']!))).toContain(
+      '</ul><a class="site-header__demo-link" href="https://stories.khe.ee/?lang=et&amp;x=&quot;1&quot;">Pere sisselogimine →</a></nav>',
     );
-    const inner = parse(html).querySelector('.site-header__demo-inner')!;
-    expect([...inner.children].map((child) => child.className)).toEqual(['site-header__demo-label', 'site-header__demo-body']);
-    expect(inner.querySelector('.site-header__demo-body')!.textContent).toBe('Some stories. For family →');
+    const demo = { note: 'Made up', href: 'https://example.org/' };
+    expect(renderSiteHeader({ ...base, rooms: { current: 'games', locale: 'en' }, demo })).toContain('>Family sign-in →</a>');
+    expect(() => renderSiteHeader({ ...base, rooms: games, demo: { ...demo, href: ' javascript:alert(1)' } })).toThrow(/demo href is a javascript: URL/);
   });
 
-  it('refuses attrs.demoLink without a demo link, and a javascript: demo link', () => {
-    const demo = { label: 'Demo', note: 'Made up.' };
-    const link = { href: 'https://example.org/', label: 'Go' };
-    expect(() => renderSiteHeader({ ...base, rooms: games, demo, attrs: { demoLink: { 'data-x': 'y' } } })).toThrow(/demoLink without demo\.link/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, attrs: { demoLink: { 'data-x': 'y' } } })).toThrow(/demoLink without demo\.link/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, demo: { ...demo, link }, attrs: { demoLink: { href: 'x' } } })).toThrow(/only data-\*/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, demo: { ...demo, link: { ...link, href: ' javascript:alert(1)' } } })).toThrow(/demo\.link href is a javascript: URL/);
-  });
-
-  it('refuses a demo without rooms, its attrs without a demo, and a bad product root', () => {
-    const demo = { label: 'Demo', note: 'Made up.' };
+  it('refuses a demo without rooms or a title, its attrs without a demo, and a bad product root', () => {
+    const demo = { note: 'Made up', href: 'https://example.org/' };
     expect(() => renderSiteHeader({ ...base, demo })).toThrow(/demo without rooms/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, attrs: { demoLabel: { 'data-x': 'y' } } })).toThrow(/without demo/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, attrs: { demoText: { 'data-x': 'y' } } })).toThrow(/without demo/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, demo, attrs: { demoLabel: { class: 'x' } } })).toThrow(/only data-\*/);
-    expect(() => renderSiteHeader({ ...base, rooms: games, demo, attrs: { demoText: { role: 'x' } } })).toThrow(/only data-\*/);
+    expect(() => renderSiteHeader({ ...base, rooms: { current: 'home', locale: 'et' }, demo })).toThrow(/demo without a title/);
+    expect(() => renderSiteHeader({ ...base, rooms: games, attrs: { demoNote: { 'data-x': 'y' } } })).toThrow(/without demo/);
+    expect(() => renderSiteHeader({ ...base, rooms: games, demo, attrs: { demoNote: { class: 'x' } } })).toThrow(/only data-\*/);
     for (const root of ['/stories', 'stories/', '/a/b/', '/"x"/']) {
       expect(() => renderSiteHeader({ ...base, context: { title: 'x' }, product: { root } })).toThrow(/product root/);
     }

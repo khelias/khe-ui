@@ -170,8 +170,8 @@ describe('site-header.css', () => {
   });
 
   // The family's light muted grey is 4.47:1 on its sunken ground (DESIGN.md), a hair under 4.5.
-  it.each(THEMES)('gives the rooms menu and the demo line readable text (%s)', (theme) => {
-    for (const ground of ['--khe-header-menu-bg', '--khe-header-menu-current-bg', '--khe-header-demo-bg']) {
+  it.each(THEMES)('gives the rooms menu readable text (%s)', (theme) => {
+    for (const ground of ['--khe-header-menu-bg', '--khe-header-menu-current-bg']) {
       expect(contrast(colour('--khe-header-text', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(4.5);
       expect(contrast(colour('--khe-header-text-muted', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(ground === '--khe-header-menu-bg' ? 4.5 : 4.46);
     }
@@ -240,29 +240,25 @@ describe('site-header.css', () => {
     }
   });
 
-  it('lays the demo line out on the row\'s gutters, in the header\'s own values', () => {
-    const line = rules(css).find((rule) => rule.selector === '.site-header__demo');
-    expect(line!.body).toMatch(/min-height: 2\.25rem;[\s\S]*padding: 0\.5rem 0;[\s\S]*border-top: 1px solid var\(--khe-header-demo-border\);[\s\S]*background: var\(--khe-header-demo-bg\);/);
-    expect(line!.body).toMatch(/font-size: 0\.8125rem;/);
-    expect(body('.site-header__demo-inner')).toMatch(/gap: 0\.625rem;/);
-    expect(body('.site-header__demo-label')).toMatch(/flex-shrink: 0;[\s\S]*color: var\(--khe-header-text\);[\s\S]*font-weight: var\(--khe-header-title-weight\);/);
-    expect(body('.site-header__demo-body')).toMatch(/min-width: 0;/);
-    expect(body('.site-header__demo-text')).toMatch(/color: var\(--khe-header-text-muted\);/);
-    // The link reads like the label's colour, underlined, and wraps whole.
-    expect(body('.site-header__demo-link')).toMatch(/color: var\(--khe-header-text\);[\s\S]*text-decoration: underline;[\s\S]*white-space: nowrap;/);
+  it('keeps a demo\'s note under its name, inside the row\'s height, and the family link a 44px row of the menu', () => {
+    expect(body('.site-header__title:has(> .site-header__demo-note)')).toMatch(/display: inline-grid;\s*grid-template-columns: auto minmax\(0, 1fr\);/);
+    const note = body('.site-header__demo-note');
+    expect(note).toMatch(/grid-column: 2;[\s\S]*overflow: hidden;[\s\S]*color: var\(--khe-header-text-muted\);/);
+    const rem = (declaration: string, from: string) => Number(new RegExp(`${declaration}: ([\\d.]+)rem;`).exec(from)![1]);
+    const noteHeight = rem('font-size', note) * Number(/line-height: ([\d.]+);/.exec(note)![1]);
+    const nameLeading = Number(/line-height: ([\d.]+);/.exec(body('.site-header__title'))![1]);
+    const wide = mediaBlock('min-width: 1024px');
+    // The 44px targets beside it already set the row's height.
+    for (const from of [css, wide]) expect(rem('font-size', body('.site-header__title', from)) * nameLeading + noteHeight).toBeLessThanOrEqual(2.75);
+    expect(body('.site-header__demo-link')).toMatch(/min-height: 2\.75rem;[\s\S]*border-top: 1px solid var\(--khe-header-menu-divider\);[\s\S]*color: var\(--khe-header-text\);/);
     expect(rules(css).find((rule) => rule.selector.includes('.site-header__demo-link:focus-visible'))!.body).toMatch(/outline: 2px solid var\(--khe-header-focus\);/);
-    // The line's gutters are the row's, at both widths.
-    const narrow = mediaBlock('max-width: 520px');
-    const padding = (selector: string, from: string) => /padding: ([^;]+);/.exec(body(selector, from))![1]!.match(/max\([^()]*\([^()]*\)\)/g);
-    expect(padding('.site-header__demo-inner', css)).toEqual(padding('.site-header__inner', css));
-    expect(padding('.site-header__demo-inner', narrow)).toEqual(padding('.site-header__inner', narrow));
   });
 
-  it('hides the mark, the rooms and the demo line in the product view, and keeps the logo and the name', () => {
+  it('hides the mark, the rooms and the demo note in the product view, and keeps the logo and the name', () => {
     const view = rules(css).filter((rule) => rule.selector.includes('[data-khe-view="product"]') && !rule.selector.includes(':not('));
     const hidden = view.find((rule) => rule.body.trim() === 'display: none;');
     expect(hidden!.selector).toBe(
-      ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo)',
+      ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note)',
     );
     // The title leads the row in the mark's place, so it takes the mark's type at both widths.
     const title = ':root[data-khe-view="product"] .site-header__title';
@@ -375,7 +371,7 @@ describe('site-footer.css', () => {
   });
 
   it.each(THEMES)('matches the header\'s values and gives the text at least 4.5:1 on its ground (%s)', (theme) => {
-    for (const [footer, header] of [['border', 'demo-border'], ['text', 'text-muted'], ['text-hover', 'text'], ['focus', 'focus']] as const) {
+    for (const [footer, header] of [['border', 'menu-divider'], ['text', 'text-muted'], ['text-hover', 'text'], ['focus', 'focus']] as const) {
       expect(colour(`--khe-footer-${footer}`, theme), footer).toEqual(colour(`--khe-header-${header}`, theme));
     }
     expect(contrast(colour('--khe-footer-text', theme), colour('--khe-header-bg', theme))).toBeGreaterThanOrEqual(4.5);

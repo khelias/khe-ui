@@ -100,6 +100,7 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
                   </li>
                 ))}
               </ul>
+              {demo ? <a {...props(demo.link.attrs)}>{demo.link.text}</a> : null}
             </nav>
           </>
         ) : null}
@@ -107,6 +108,12 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
           <Title {...props(title.attrs)}>
             {title.logo ? <span {...props(title.logo)} /> : null}
             <span {...props(title.text)}>{title.name}</span>
+            {demo ? (
+              <>
+                {' '}
+                <span {...props(demo.note.attrs)}>{demo.note.text}</span>
+              </>
+            ) : null}
           </Title>
         ) : null}
         <div className="site-header__actions">
@@ -131,22 +138,6 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
           </div>
         </div>
       </div>
-      {demo ? (
-        <p {...props(demo.line)}>
-          <span className="site-header__demo-inner">
-            <strong {...props(demo.label.attrs)}>{demo.label.text}</strong>
-            <span className="site-header__demo-body">
-              <span {...props(demo.text.attrs)}>{demo.text.text}</span>
-              {demo.link ? (
-                <>
-                  {' '}
-                  <a {...props(demo.link.attrs)}>{demo.link.text}</a>
-                </>
-              ) : null}
-            </span>
-          </span>
-        </p>
-      ) : null}
     </header>
   );
 }

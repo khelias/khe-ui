@@ -292,8 +292,7 @@ change is a minor release.
 ## Release
 
 [docs/decisions/002](docs/decisions/002-release-through-trusted-publishing.md). In
-short: bump `version` in `package.json` (0.x until all four apps run the
-package, then 1.0.0), commit, push the commit, and once CI on `main` is
+short: bump `version` in `package.json` (it stays on 0.x), commit, push the commit, and once CI on `main` is
 green `git tag v<version>` and push that tag by name. The agent does this
 itself where its session may push (estate
 [ADR-023](https://github.com/khelias/khe-architecture/blob/main/decisions/023-agent-pushes-where-its-session-allows.md)).

@@ -1,6 +1,6 @@
 # ADR-006: The demo line links the real site
 
-- **Status:** Accepted (2026-11-16)
+- **Status:** Accepted (2026-12-23; originally 2026-11-16)
 - **Related:** [estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md) (point 11, the demo line), [estate ADR-014](https://github.com/khelias/khe-architecture/blob/main/decisions/014-shared-ui-packages.md), [ADR-001](001-light-dom-markup-and-custom-properties.md)
 
 ## Context

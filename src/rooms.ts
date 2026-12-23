@@ -102,7 +102,7 @@ export function roomsButtonName(room: Room, locale: RoomLocale): string {
   return `${room.name[locale]}, ${ROOMS_LABEL[locale]}`;
 }
 
-/** @internal A room link's accessible name, e.g. "Home, The front page". */
+/** @internal A room link's accessible name, e.g. "Front page, khe.ee". */
 export function roomItemName(room: Room, locale: RoomLocale): string {
   return `${room.name[locale]}, ${room.note[locale]}`;
 }

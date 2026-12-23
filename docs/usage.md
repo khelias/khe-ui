@@ -108,7 +108,7 @@ sentence
 A product page shows the KHE frame when the tab came from khe.ee, the games
 hub or another page of its own origin outside the product, and keeps it in
 that tab for 30 minutes; otherwise, and always as an installed app, it shows
-its own header: the title, the toggle and the switcher
+its own header: the logo, the title, the toggle and the switcher
 ([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md) point 11).
 It passes `product: { root: '/my-app/' }` and has a title, gives the footer a
 `home: { label: 'KHE.ee', href: 'https://khe.ee/' }` link, and puts the

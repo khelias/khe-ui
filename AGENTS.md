@@ -176,7 +176,7 @@ The footer, `footer.site-footer`:
 The class names are used in khe-trips' `src/styles.css` and `src/App.tsx`
 and in khe-sites' `check.mjs`: renaming one breaks them. The rooms button and links are
 named by `aria-label`, not visually hidden text: Chrome puts a space
-between flex and grid items, so hidden text would read "Kodu , Avaleht".
+between flex and grid items, so hidden text would read "Töökoda , Toad".
 
 ## Tokens
 

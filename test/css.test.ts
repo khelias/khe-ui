@@ -170,7 +170,7 @@ describe('site-header.css', () => {
   });
 
   // The family's light muted grey is 4.47:1 on its sunken ground (DESIGN.md), a hair under 4.5.
-  it.each(THEMES)('gives the rooms list and the demo line readable names and notes (%s)', (theme) => {
+  it.each(THEMES)('gives the rooms menu and the demo line readable text (%s)', (theme) => {
     for (const ground of ['--khe-header-menu-bg', '--khe-header-menu-current-bg', '--khe-header-demo-bg']) {
       expect(contrast(colour('--khe-header-text', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(4.5);
       expect(contrast(colour('--khe-header-text-muted', theme), colour(ground, theme)), ground).toBeGreaterThanOrEqual(ground === '--khe-header-menu-bg' ? 4.5 : 4.46);

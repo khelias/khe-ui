@@ -170,8 +170,6 @@ describe('SiteHeader theme toggle', () => {
     expect(onToggle).toHaveBeenCalledTimes(2);
   });
 
-  // happy-dom matches :has() with a combinator inside on any header, so this checks its argument.
-
   it('renders the toggle after the actions and before the switcher', () => {
     const html = renderToStaticMarkup(
       <SiteHeader {...props} actions={<button type="button" className="add">+</button>} themeToggle={{ label: 'T', dark: false, onToggle: () => {} }} />,

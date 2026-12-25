@@ -303,8 +303,8 @@ Automated writers
 Renovate automerges this repo's own npm patch and minor updates of stable
 packages, 0.x patches of devDependencies, GitHub Actions minor and patch
 updates, digests and pins (`renovate.json`); an npm or Actions update waits
-until its release is three days old, and lock file maintenance waits for a
-merge by hand. The way
+until its release is three days old, and the monthly lock file
+maintenance PR waits for a merge by hand. The way
 back is to revert its commit on `main`. `release.yml` publishes the tagged
 version of `@khelias/ui`; the way back from a bad release is `npm deprecate`
 on that version and a fixed release, and nothing reaches an app before that

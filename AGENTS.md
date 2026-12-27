@@ -212,7 +212,7 @@ toggle uses the switcher's border and background tokens (a fixed 50% radius,
 a circle; the switcher's own radius, a pill by default, also sets its buttons'
 radius, less the padding) and draws
 its contrast disc in `--khe-header-text` (never `--khe-header-button-pressed-text`,
-so inverted active pills keep toggle hover contrast).
+so the disc keeps its contrast beside inverted active pills); it has no hover look.
 
 The sizes are those of retk, the trips atlas's own header: the brand is
 1.875rem and the inner row 4.25rem high, 2.25rem and 5rem from 1024px.

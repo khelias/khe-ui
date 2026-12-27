@@ -322,16 +322,15 @@ describe('site-header.css', () => {
     expect(css).not.toMatch(/kicker|site-header__context/);
   });
 
-  it('colours the theme toggle with header tokens only and keeps hover readable', () => {
+  it('colours the theme toggle with header tokens only and gives it no hover look of its own', () => {
     const toggle = rules(css).filter((rule) => rule.selector.includes('site-header__theme'));
     expect(toggle.length).toBeGreaterThanOrEqual(6);
     for (const { body } of toggle) {
       expect(body).not.toMatch(LITERAL_COLOUR);
       for (const [, name] of body.matchAll(/var\((--[a-z-]+)/g)) expect(name).toMatch(/^--khe-header-/);
     }
-    const hover = toggle.find((rule) => rule.selector === '.site-header__theme:hover');
-    expect(hover?.body).toContain('var(--khe-header-text)');
-    expect(hover?.body).not.toContain('--khe-header-button-pressed-text');
+    expect(body('.site-header__theme')).toContain('color: var(--khe-header-text);');
+    expect(toggle.filter((rule) => rule.selector.includes(':hover'))).toEqual([]);
   });
 
   it('includes env(safe-area-inset-top) on the header, fixed --host-h and rooms popover', () => {

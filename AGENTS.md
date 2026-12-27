@@ -5,16 +5,16 @@ Workspace-wide rules (push, review, docs, estate ADRs) are in [khe-workspace
 
 `@khelias/ui` on npmjs: the KHE site header with its rooms menu and theme
 toggle, and the site footer, each as CSS custom properties, an HTML-string
-renderer and a React component, plus framework-free theme, rooms and view
-modules, and the `khe-design-lint` bin, the family design check; shared
+renderer and a React component, plus framework-free theme, language, rooms and
+view modules, and the `khe-design-lint` bin, the family design check; shared
 by khe-sites, khe-study, khe-ai-adventure, khe-retk, khe-stories and
 khe-workshop. Shared UI packages between app repos are
 allowed by
 [estate ADR-014](https://github.com/khelias/khe-architecture/blob/main/decisions/014-shared-ui-packages.md):
 presentation only, released with semver, pinned in each app, and never
 automerged there.
-The same ADR (points 6 and 7) puts the theme toggle, the theme rules and
-the footer here, and
+The same ADR (points 6, 7 and 9) puts the theme toggle, the theme rules,
+the footer and the language rules here, and
 [estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md)
 the rooms menu, the room list and the design check, and
 (point 11) a demo's note and the product view of a product page;
@@ -30,8 +30,8 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
 
 - `npm run check` - typecheck, tests, build, and `scripts/check-pack.mjs`,
   which fails unless `npm pack` would ship exactly the expected files,
-  `dist/theme.js`, `dist/rooms.js` and `dist/view.js` import nothing and
-  `dist/design-lint.js` starts with the node shebang
+  `dist/theme.js`, `dist/locale.js`, `dist/rooms.js` and `dist/view.js`
+  import nothing and `dist/design-lint.js` starts with the node shebang
 - `npm test` - the tests only
 - `npm run build` - `dist/`: `tsc -p tsconfig.build.json` plus copies of
   `src/site-header.css`, `src/site-footer.css`, `src/font.css`, `src/fonts/`,
@@ -67,6 +67,11 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   script and `wireThemeToggle` for a string-rendered header. Imports
   nothing and touches no DOM at load: khe-sites copies `dist/theme.js` as it
   is, and builds import it in Node
+- `src/locale.ts` - which language a page shows (estate ADR-014 point 9):
+  `readLocale` at load, `chooseLocale` for a press, and the address alone in
+  `readUrlLocale` and `syncUrlLocale`; the rules are in
+  [docs/usage.md](docs/usage.md). Imports nothing and touches no DOM at load,
+  like `theme.ts`
 - `src/rooms.ts` - the rooms in order (`ROOM_IDS`, `ROOMS`, `ROOMS_LABEL`), the
   menu's nine (`MENU_ROOMS`: the front page's eight boxes and the front page; the
   games hub has a name and a logo but no box), `roomHref(room, locale)` with
@@ -95,9 +100,9 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   the one at `HEAD`), `run.ts` (the CLI) and `tailwind-v3-hex.ts`
   (generated from `tailwindcss@3.4.19`, never edited by hand)
 - `test/` - parity of the two renderers, the markup contract, escaping,
-  attrs, React behaviour, the theme rules, the rooms module, CSS tokens,
-  specificity and contrast, and the design check on fixture trees and
-  temporary git repos
+  attrs, React behaviour, the theme rules, the language rules, the rooms
+  module, CSS tokens, specificity and contrast, and the design check on
+  fixture trees and temporary git repos
 
 ## Markup contract
 
@@ -313,9 +318,10 @@ app merges its own update, because no consumer automerges this package.
 ## Rules
 
 1. **Presentation only.** No app state, no data fetching, no runtime or
-   business logic (estate ADR-014). The stored theme choice and its DOM
-   functions are presentation (estate ADR-014 point 6), and so are the
-   room list, the design check and the view decision of a product page
+   business logic (estate ADR-014). The stored theme and language choices
+   and their DOM functions are presentation (estate ADR-014 points 6 and 9),
+   and so are the room list, the design check and the view decision of a
+   product page
    ([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md)
    points 7, 8 and 11).
 2. **No runtime dependencies.** React stays an optional peer dependency.

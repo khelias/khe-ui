@@ -11,7 +11,7 @@ import {
   toggledOverride,
   wireThemeToggle,
 } from '../src/theme.js';
-import { setSystem } from './dom.js';
+import { blockStorage, setSystem } from './dom.js';
 
 const KEY = 'khe-theme';
 const root = document.documentElement;
@@ -25,13 +25,6 @@ const header = () =>
     languageLabel: 'Language',
   });
 const toggle = () => document.querySelector<HTMLButtonElement>('.site-header__theme')!;
-
-function blockStorage() {
-  const spy = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
-    throw new DOMException('blocked', 'SecurityError');
-  });
-  return () => spy.mockRestore();
-}
 
 let cleanup: (() => void) | undefined;
 

@@ -1,4 +1,14 @@
+import { vi } from 'vitest';
+
 type HappyWindow = Window & { happyDOM: { settings: { device: { prefersColorScheme: string } } } };
+
+/** Makes every use of localStorage throw, as with blocked site data; returns the restore. */
+export function blockStorage() {
+  const spy = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError');
+  });
+  return () => spy.mockRestore();
+}
 
 /** Sets the emulated system theme; happy-dom fires the media query's change on resize. */
 export function setSystem(scheme: 'light' | 'dark') {

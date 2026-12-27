@@ -29,8 +29,9 @@ release when it chooses
 Each part comes as an HTML-string renderer, for a page built without a
 framework, and as a React component, and both write the same markup. The
 package also carries the pre-paint scripts of the theme toggle and the
-product view, and `khe-design-lint`, the family design check. How an app
-uses each is in [docs/usage.md](docs/usage.md).
+product view, the rule for which language a page shows, and
+`khe-design-lint`, the family design check. How an app uses each is in
+[docs/usage.md](docs/usage.md).
 
 ## Run it
 

@@ -1,7 +1,7 @@
 # Using @khelias/ui
 
-How an app renders the header and footer, wires the theme toggle and runs
-the design check. The markup contract and the tokens in full are in
+How an app renders the header and footer, wires the theme toggle, picks the
+language and runs the design check. The markup contract and the tokens in full are in
 [AGENTS.md](../AGENTS.md).
 
 ## Install
@@ -98,6 +98,30 @@ const { dark, toggle } = useThemeOverride('my-site-theme');
 
 Style the page from `<html data-theme="light|dark">`, falling back to
 `prefers-color-scheme` when it is absent.
+
+## Language
+
+`@khelias/ui/locale` decides which language a page shows and remembers a
+press on the switcher
+([estate ADR-014](https://github.com/khelias/khe-architecture/blob/main/decisions/014-shared-ui-packages.md) point 9):
+
+```js
+import { chooseLocale, readLocale } from '@khelias/ui/locale';
+
+const KEY = 'app_locale';
+const locale = readLocale({ key: KEY, locales: ['et', 'en'], fallback: 'et' });
+
+// In the switcher's click handler or onLocaleChange:
+chooseLocale('en', KEY);
+```
+
+`readLocale` takes the address's `?lang`, then the stored choice, then the
+fallback, and stores nothing, so a link's language is shown and not
+remembered. `chooseLocale` stores the language and puts it into the address,
+which would otherwise win over it on a reload. The app sets `<html lang>` and
+its own strings. `syncUrlLocale` writes the address alone, and
+`readUrlLocale` reads it alone. The older `?locale` is still read, behind
+`?lang`.
 
 ## Demo note and product view
 

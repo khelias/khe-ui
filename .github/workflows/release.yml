@@ -1,7 +1,7 @@
 name: Release
 
 # A pushed tag v<version> publishes that version of @khelias/ui to npmjs through
-# trusted publishing: no token, provenance added by npm (docs/adr/002).
+# trusted publishing: no token, provenance added by npm (docs/decisions/002).
 on:
   push:
     tags: ['v*']

@@ -149,7 +149,8 @@ const head = `<script>${viewInitScript('/my-app/')}</script>`;
 `code: { href: 'https://github.com/khelias/my-app' }` on a header with `rooms`
 links the page's code on GitHub: in front of the theme toggle from 48rem (768px), at the
 end of the rooms menu below that. The words are the package's. The footer takes
-`code: { label, href }` and shows it first, as a pill below that
+`code: { label, href }` and shows it first, as a pill below that. The product view
+has it in the footer only
 ([estate ADR-035](https://github.com/khelias/khe-architecture/blob/main/decisions/035-family-shell-and-design-check-with-its-exceptions.md) point 6).
 
 ## Footer

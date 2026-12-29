@@ -202,8 +202,8 @@ header under `:root[data-theme="dark"]` and the dark media query, wrapped
 whole in `:where()` so an app's value on `.site-header` still wins
 ([docs/decisions/004](docs/decisions/004-rooms-menu-as-a-native-popover.md) point 4).
 The product view's selectors, under `:root[data-khe-view="product"]`, set
-only `display` on the mark, the rooms button and menu and the
-demo note, and the title's size, weight and tracking, the brand's, since it
+only `display` on the mark, the rooms button and menu, the
+demo note and the header's code link, and the title's size, weight and tracking, the brand's, since it
 leads the row in the mark's place (estate ADR-035 point 11); the footer's
 hides the home link and the divider after it outside that view. The demo
 note is a second line beside the logo in `--khe-header-text-muted`, and a test keeps

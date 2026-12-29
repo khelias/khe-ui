@@ -693,8 +693,8 @@ html:has(.site-header--fixed) {
 
 /* The product view (estate ADR-035 point 11): the script from @khelias/ui/view sets the attribute
    before first paint. The app's title leads the row in the mark's place, with its size,
-   weight and tracking; no mark, rooms or demo note. */
-:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note) {
+   weight and tracking; no mark, rooms, demo note or code link, which the footer has. */
+:root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note, .site-header__code) {
   display: none;
 }
 

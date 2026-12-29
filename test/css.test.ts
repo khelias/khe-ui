@@ -261,11 +261,11 @@ describe('site-header.css', () => {
     expect(body('.site-header__code')).toMatch(/height: 2\.75rem;[\s\S]*background: var\(--khe-header-switcher-bg\);\s*color: var\(--khe-header-text\);/);
   });
 
-  it('hides the mark, the rooms and the demo note in the product view, and keeps the logo and the name', () => {
+  it('hides the mark, the rooms, the demo note and the code link in the product view, and keeps the logo and the name', () => {
     const view = rules(css).filter((rule) => rule.selector.includes('[data-khe-view="product"]') && !rule.selector.includes(':not('));
     const hidden = view.find((rule) => rule.body.trim() === 'display: none;');
     expect(hidden!.selector).toBe(
-      ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note)',
+      ':root[data-khe-view="product"] :is(.site-header__brand, .site-header__rooms, .site-header__rooms-menu, .site-header__demo-note, .site-header__code)',
     );
     // The title leads the row in the mark's place, so it takes the mark's type at both widths.
     const title = ':root[data-khe-view="product"] .site-header__title';
@@ -399,6 +399,11 @@ describe('site-footer.css', () => {
     for (const selector of HOME_HIDDEN.split(',')) expect(specificity(selector.trim())).toBeGreaterThan(specificity('.site-footer nav a'));
   });
 
+  it('puts the code pill and its row end before the product view\'s home link', () => {
+    for (const selector of ['.site-footer nav .site-footer__code', '.site-footer__code + .site-footer__divider']) {
+      expect(body(selector, footerCss)).toContain('order: -1;');
+    }
+  });
 });
 
 describe('font.css', () => {

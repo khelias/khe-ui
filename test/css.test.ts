@@ -250,8 +250,15 @@ describe('site-header.css', () => {
     const wide = mediaBlock('min-width: 1024px');
     // The 44px targets beside it already set the row's height.
     for (const from of [css, wide]) expect(rem('font-size', body('.site-header__title', from)) * nameLeading + noteHeight).toBeLessThanOrEqual(2.75);
-    expect(body('.site-header__demo-link')).toMatch(/min-height: 2\.75rem;[\s\S]*border-top: 1px solid var\(--khe-header-menu-divider\);[\s\S]*color: var\(--khe-header-text\);/);
+    expect(body('.site-header__menu-code,\n.site-header__demo-link')).toMatch(/min-height: 2\.75rem;[\s\S]*border-top: 1px solid var\(--khe-header-menu-divider\);[\s\S]*color: var\(--khe-header-text\);/);
     expect(rules(css).find((rule) => rule.selector.includes('.site-header__demo-link:focus-visible'))!.body).toMatch(/outline: 2px solid var\(--khe-header-focus\);/);
+  });
+
+  it('shows the page\'s code in the row from 48rem and in the menu below it, never both or neither', () => {
+    const shown = (from: string) => rules(from).map((rule) => [rule.selector, rule.body.trim()]);
+    expect(shown(mediaBlock('min-width: 48rem'))).toEqual([['.site-header__menu-code', 'display: none;']]);
+    expect(shown(mediaBlock('max-width: 47.99rem'))).toEqual([['.site-header__code', 'display: none;']]);
+    expect(body('.site-header__code')).toMatch(/height: 2\.75rem;[\s\S]*background: var\(--khe-header-switcher-bg\);\s*color: var\(--khe-header-text\);/);
   });
 
   it('hides the mark, the rooms and the demo note in the product view, and keeps the logo and the name', () => {
@@ -370,7 +377,7 @@ describe('site-footer.css', () => {
   });
 
   it.each(THEMES)('matches the header\'s values and gives the text at least 4.5:1 on its ground (%s)', (theme) => {
-    for (const [footer, header] of [['border', 'menu-divider'], ['text', 'text-muted'], ['text-hover', 'text'], ['focus', 'focus']] as const) {
+    for (const [footer, header] of [['border', 'menu-divider'], ['text', 'text-muted'], ['text-hover', 'text'], ['focus', 'focus'], ['code-bg', 'switcher-bg']] as const) {
       expect(colour(`--khe-footer-${footer}`, theme), footer).toEqual(colour(`--khe-header-${header}`, theme));
     }
     expect(contrast(colour('--khe-footer-text', theme), colour('--khe-header-bg', theme))).toBeGreaterThanOrEqual(4.5);

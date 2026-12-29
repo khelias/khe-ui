@@ -76,7 +76,7 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   menu's nine (`MENU_ROOMS`: the front page's eight boxes and the front page; the
   games hub has a name and a logo but no box), `roomHref(room, locale)` with
   `?lang=`, and `setRoomsLocale(root, locale)`, which rewrites a rendered menu, a
-  demo's family link and the room's name after it for a page that switches language
+  demo's family link, the code links and the room's name after it for a page that switches language
   without re-rendering. Imports nothing and touches no DOM at load, like
   `theme.ts`: khe-sites copies `dist/rooms.js` as it is
 - `src/view.ts` - `viewInitScript(root)`, the inline pre-paint script of
@@ -132,9 +132,11 @@ the tests and the consumers' checks:
   `aria-label` (the name, ", " and the note) and, for the current room,
   `aria-current="true"`; it holds `span.site-header__room-box`
   (`aria-hidden="true"`; its logo inside, but none for `home`) and
-  `span.site-header__room-name`. With `demo`, `a.site-header__demo-link` with
+  `span.site-header__room-name`. With `code`, `a.site-header__menu-code` with
+  `href` follows the `ul`, holding `svg.site-header__code-icon` and
+  `span.site-header__code-text`, its words the package's own per `locale`. With `demo`, `a.site-header__demo-link` with
   `href` (`demo.href`, through the same `javascript:` check as the other hrefs) follows
-  the `ul` inside the `nav`, its words the package's own per `locale`. No rooms parts without `rooms`
+  them inside the `nav`, its words the package's own per `locale`. No rooms parts without `rooms`
 - the title, with `context` or with `rooms` on any room but `home`: a
   `strong.site-header__title`, or an `a` with `href`, holding, with `rooms`, the
   room's `span.site-header__logo` (`data-khe-logo`, `aria-hidden="true"`) and
@@ -145,7 +147,8 @@ the tests and the consumers' checks:
   follow the text ([docs/decisions/006](docs/decisions/006-the-demo-line-links-the-real-site.md)).
   The space is real text, not indentation, so the parity test's `normalise` strips only
   whitespace across a line break
-- `div.site-header__actions`: the React `actions`, then with
+- `div.site-header__actions`: the React `actions`, then with `code` (which
+  needs `rooms`) `a.site-header__code`, the same as the menu's, then with
   `themeToggle` the `button.site-header__theme` with `type="button"`,
   `aria-label` and `aria-pressed` (`"false"` from the string renderer, the
   `dark` prop from React), holding one `svg.site-header__theme-icon`
@@ -164,15 +167,17 @@ the tests and the consumers' checks:
 The footer, `footer.site-footer`:
 
 - `nav` with `aria-label` (`label`), holding first, with `home`,
-  `a.site-footer__home` with `href`, then each link as an `a` with
+  `a.site-footer__home` with `href`, then, with `code`,
+  `a.site-footer__code` with `href`, holding the GitHub `svg.site-footer__icon`
+  and `span.site-footer__code-text`, then each link as an `a` with
   `href`; a link with `icon` (`github` or `linkedin`) has
   `svg.site-footer__icon` (`viewBox`, `aria-hidden="true"`,
   `focusable="false"`) before its label; between links a
   `span.site-footer__divider` with `aria-hidden="true"` holding `·`
 - then, when `lines` is non-empty, `div.site-footer__lines` holding each
   line as `span.site-footer__line`
-- `attrs` on `footer` and `nav`, and `attrs` on the home link, each link
-  and line, under the same rules as the header's
+- `attrs` on `footer` and `nav`, and `attrs` on the home link, the code link's
+  text, each link and line, under the same rules as the header's
 
 The class names are used in khe-retk's `src/styles.css` and `src/App.tsx`
 and in khe-sites' `check.mjs`: renaming one breaks them. The rooms button and links are
@@ -224,6 +229,12 @@ The sizes are those of retk, the trips atlas's own header: the brand is
 `--host-h`'s default and the menu's `top` and `max-height` write the row's
 height out per width, since `--host-h` sits on `html` and cannot read a
 property of the header; a test holds them to it.
+
+The page's own code (`code`) shows in one place of the header: in front of the
+toggle from 48rem (768px, more with larger browser text), and at the end of the menu below that, where a phone's row
+has no room. In the footer it is a pill on a row of its own below 48rem
+(`--khe-footer-code-*`) and a link like the others above it. The media queries
+decide, so both of the header's links are always in the markup.
 
 The menu opens in the top layer at `position: fixed`, just below the inner
 row (the heights `--host-h` defaults to), and with `fixed`

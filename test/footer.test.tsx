@@ -36,6 +36,8 @@ const fixtures: Record<string, SiteFooterOptions> = {
   },
   'a home link': { ...base, home: { label: 'KHE.ee', href: 'https://khe.ee/?lang=et', attrs: { 'data-link': 'home' } } },
   'a home link and one link': { label: 'Links', home: { label: 'KHE.ee', href: 'https://khe.ee/' }, links: [{ label: 'Privacy', href: '/privacy' }] },
+  'the page\'s code': { ...base, code: { label: 'Kood & "GitHub"', href: 'https://github.com/x/y', attrs: { 'data-i18n': 'codeLink' } } },
+  'a home link and the code alone': { label: 'Links', home: { label: 'KHE.ee', href: '/' }, code: { label: 'Code', href: '/code' }, links: [] },
   'every attrs part': {
     ...base,
     links: [links[0], links[1], { ...links[2], attrs: { 'data-link': 'privacy', 'data-i18n': 'privacyLink' } }],
@@ -117,6 +119,17 @@ describe('renderSiteFooter', () => {
       document.head.innerHTML = '';
       document.body.innerHTML = '';
     }
+  });
+
+  it('puts the page\'s code first, with the mark and its attrs on the text, and takes it without other links', () => {
+    const html = renderSiteFooter(fixtures['the page\'s code']!);
+    expect(html).toMatch(/<a class="site-footer__code" href="https:\/\/github\.com\/x\/y"><svg class="site-footer__icon"[^>]*>.*<\/svg><span class="site-footer__code-text" data-i18n="codeLink">Kood &amp; &quot;GitHub&quot;<\/span><\/a>/);
+    expect(parse(html).querySelector('nav > .site-footer__code:first-child + .site-footer__divider')).not.toBeNull();
+    const alone = parse(renderSiteFooter({ label: 'Links', code: { label: 'Code', href: '/code' }, links: [] })).querySelector('nav')!;
+    expect([...alone.children].map((child) => child.className)).toEqual(['site-footer__code']);
+    expect(() => renderSiteFooter({ label: 'Links', links: [] })).toThrow(/links is empty/);
+    expect(() => renderSiteFooter({ ...base, code: { label: 'x', href: 'javascript:alert(1)' } })).toThrow(/code href is a javascript: URL/);
+    expect(() => renderSiteFooter({ ...base, code: { label: 'x', href: '/', attrs: { class: 'x' } } })).toThrow(/only data-\*/);
   });
 
   it('refuses a javascript: home link and attrs that repeat its own', () => {

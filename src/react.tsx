@@ -12,10 +12,12 @@ import { type ThemeOverride, applyThemeOverride, onSystemDarkChange, readThemeOv
 
 export type {
   Attrs,
+  SiteFooterCode,
   SiteFooterHome,
   SiteFooterLine,
   SiteFooterLink,
   SiteFooterPartAttrs,
+  SiteHeaderCode,
   SiteHeaderContext,
   SiteHeaderDemo,
   SiteHeaderLocale,
@@ -25,7 +27,7 @@ export type {
 } from './core.js';
 
 export interface SiteHeaderProps<Code extends string = string> extends SiteHeaderBaseOptions<ReactNode, Code> {
-  /** Rendered in front of the theme toggle and the language switcher. */
+  /** Rendered in front of the code link, the theme toggle and the language switcher. */
   readonly actions?: ReactNode;
   /** Controlled like the locale: `dark` is what shows, `onToggle` asks the app to flip it. */
   readonly themeToggle?: { readonly label: string; readonly dark: boolean; readonly onToggle: () => void };
@@ -68,9 +70,15 @@ function MarkSvg({ mark }: { mark: Mark }) {
  * and passes the active one back in; the same for the theme, see `useThemeOverride`.
  */
 export function SiteHeader<Code extends string = string>(options: SiteHeaderProps<Code>) {
-  const { header, brand, mark, rooms, title, theme, switcher, demo, buttons } = prepareHeader(options, options.themeToggle?.dark === true);
+  const { header, brand, mark, rooms, title, theme, switcher, demo, code, buttons } = prepareHeader(options, options.themeToggle?.dark === true);
   const { actions, themeToggle, activeLocale, onLocaleChange } = options;
   const Title = title?.tag;
+  const codeText = code ? (
+    <>
+      <IconSvg icon={code.icon} />
+      <span {...props(code.textAttrs)}>{code.text}</span>
+    </>
+  ) : null;
 
   return (
     <header {...props(header)}>
@@ -100,6 +108,7 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
                   </li>
                 ))}
               </ul>
+              {code ? <a {...props(code.menuLink)}>{codeText}</a> : null}
               {demo ? <a {...props(demo.link.attrs)}>{demo.link.text}</a> : null}
             </nav>
           </>
@@ -118,6 +127,7 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
         ) : null}
         <div className="site-header__actions">
           {actions}
+          {code ? <a {...props(code.link)}>{codeText}</a> : null}
           {theme ? (
             <button {...props(theme.attrs)} onClick={() => themeToggle?.onToggle()}>
               <IconSvg icon={theme.icon} />
@@ -153,7 +163,7 @@ export function SiteFooter(options: SiteFooterProps) {
             {index > 0 ? <span {...props(divider)}>·</span> : null}
             <a {...props(link.attrs)}>
               {link.icon ? <IconSvg icon={link.icon} /> : null}
-              {link.label}
+              {link.text ? <span {...props(link.text)}>{link.label}</span> : link.label}
             </a>
           </Fragment>
         ))}

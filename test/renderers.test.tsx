@@ -50,6 +50,13 @@ const fixtures: Record<string, SiteHeaderOptions> = {
     attrs: { demoNote: { 'data-i18n': 'headerDemoNoteStories', lang: 'et' } },
   },
   'product without demo': { ...base, rooms: games, context: { title: 'Tarkade mängud' }, product: { root: '/study/' } },
+  'the page\'s code': { ...base, rooms: { current: 'server', locale: 'et' }, themeToggle: { label: 'Tume teema' }, code: { href: 'https://github.com/x/y?a=1&b="2"' } },
+  'the page\'s code and a demo': {
+    ...base,
+    rooms: { current: 'house', locale: 'en' },
+    demo: { note: 'Made-up house', href: 'https://example.org/' },
+    code: { href: 'https://github.com/x/y' },
+  },
   'every attrs part': {
     ...base,
     themeToggle: { label: 'Dark "theme" & <more>' },
@@ -148,6 +155,24 @@ describe('renderSiteHeader', () => {
     const demo = { note: 'Made up', href: 'https://example.org/' };
     expect(renderSiteHeader({ ...base, rooms: { current: 'games', locale: 'en' }, demo })).toContain('>Family sign-in →</a>');
     expect(() => renderSiteHeader({ ...base, rooms: games, demo: { ...demo, href: ' javascript:alert(1)' } })).toThrow(/demo href is a javascript: URL/);
+  });
+
+  it('links the page\'s code first in the actions and, before a demo\'s link, in the menu', () => {
+    const doc = parse(renderSiteHeader(fixtures['the page\'s code and a demo']!));
+    const link = doc.querySelector('.site-header__actions > a.site-header__code:first-child')!;
+    const menuLink = doc.querySelector('.site-header__rooms-menu > ul + a.site-header__menu-code')!;
+    expect(menuLink.nextElementSibling!.className).toBe('site-header__demo-link');
+    for (const each of [link, menuLink]) {
+      expect(each.getAttribute('href')).toBe('https://github.com/x/y');
+      expect(each.querySelector(':scope > svg.site-header__code-icon[aria-hidden="true"] + span.site-header__code-text')!.textContent).toBe('Code on GitHub');
+    }
+    expect(renderSiteHeader(fixtures['the page\'s code']!)).toContain('<a class="site-header__code" href="https://github.com/x/y?a=1&amp;b=&quot;2&quot;"><svg');
+    expect(renderSiteHeader(fixtures['rooms only']!)).not.toContain('code');
+  });
+
+  it('refuses the page\'s code without rooms, and a javascript: one', () => {
+    expect(() => renderSiteHeader({ ...base, code: { href: '/' } })).toThrow(/code without rooms/);
+    expect(() => renderSiteHeader({ ...base, rooms: games, code: { href: 'javascript:alert(1)' } })).toThrow(/code href is a javascript: URL/);
   });
 
   it('refuses a demo without rooms or a title, its attrs without a demo, and a bad product root', () => {

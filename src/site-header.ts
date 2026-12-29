@@ -1,7 +1,7 @@
 import { type Pairs, type SiteHeaderBaseOptions, prepareHeader } from './core.js';
 import { escapeHtml, iconHtml, indented, markHtml, tag } from './html.js';
 
-export type { Attrs, SiteHeaderContext, SiteHeaderDemo, SiteHeaderLocale, SiteHeaderPartAttrs, SiteHeaderProduct, SiteHeaderRooms } from './core.js';
+export type { Attrs, SiteHeaderCode, SiteHeaderContext, SiteHeaderDemo, SiteHeaderLocale, SiteHeaderPartAttrs, SiteHeaderProduct, SiteHeaderRooms } from './core.js';
 export { escapeHtml } from './html.js';
 
 export interface SiteHeaderOptions<Code extends string = string> extends SiteHeaderBaseOptions<string, Code> {
@@ -18,8 +18,9 @@ const logo = (attrs: Pairs | undefined) => (attrs ? `${tag('span', attrs)}</span
  * is a native popover.
  */
 export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions<Code>): string {
-  const { header, brand, mark, rooms, title, theme, switcher, demo, buttons } = prepareHeader(options);
+  const { header, brand, mark, rooms, title, theme, switcher, demo, code, buttons } = prepareHeader(options);
   const note = demo ? ` ${tag('span', demo.note.attrs)}${escapeHtml(demo.note.text)}</span>` : '';
+  const codeText = code ? `${iconHtml(code.icon)}${tag('span', code.textAttrs)}${escapeHtml(code.text)}</span>` : '';
   const lines = [
     tag('header', header),
     '  <div class="site-header__inner">',
@@ -38,12 +39,14 @@ export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions
               `<span class="site-header__room-name">${escapeHtml(item.name)}</span></a></li>`,
           ),
           '      </ul>',
+          ...(code ? [`      ${tag('a', code.menuLink)}${codeText}</a>`] : []),
           ...(demo ? [`      ${tag('a', demo.link.attrs)}${escapeHtml(demo.link.text)}</a>`] : []),
           '    </nav>',
         ]
       : []),
     ...(title ? [`    ${tag(title.tag, title.attrs)}${logo(title.logo)}${tag('span', title.text)}${escapeHtml(title.name)}</span>${note}</${title.tag}>`] : []),
     '    <div class="site-header__actions">',
+    ...(code ? [`      ${tag('a', code.link)}${codeText}</a>`] : []),
     ...(theme ? [`      ${tag('button', theme.attrs)}`, `        ${iconHtml(theme.icon)}`, '      </button>'] : []),
     `      ${tag('div', switcher)}`,
     ...buttons.map((button) => `        ${tag('button', button.attrs)}${escapeHtml(button.label)}</button>`),

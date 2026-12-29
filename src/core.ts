@@ -1,4 +1,4 @@
-import { FAMILY_LINK_LABEL, MENU_ROOMS, ROOMS_LABEL, type Room, type RoomId, type RoomLocale, checkedRoomLocale, hrefWithLang, roomById, roomItemName, roomsButtonName } from './rooms.js';
+import { CODE_LINK_LABEL, FAMILY_LINK_LABEL, MENU_ROOMS, ROOMS_LABEL, type Room, type RoomId, type RoomLocale, checkedRoomLocale, hrefWithLang, roomById, roomItemName, roomsButtonName } from './rooms.js';
 import { checkedProductRoot } from './view.js';
 
 /** Extra attributes for one part of a component, rendered after the part's own. */
@@ -69,6 +69,10 @@ const THEME_ICON = icon(
   ],
   '0 0 20 20',
 );
+// Simple Icons' GitHub mark (CC0), as khe.ee has shown it.
+const GITHUB_PATH =
+  'M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z';
+const CODE_ICON = icon('site-header__code-icon', [GITHUB_PATH]);
 const CHEVRON = icon('site-header__rooms-chevron', ['M6 9l6 6 6-6']);
 
 /** The KHE.ee mark both renderers draw, the same drawing as `src/mark.svg` (a test holds the two together). */
@@ -138,6 +142,11 @@ export interface SiteHeaderDemo {
   readonly href: string;
 }
 
+/** The page's own code on GitHub (estate ADR-035 point 6). The words are the package's. */
+export interface SiteHeaderCode {
+  readonly href: string;
+}
+
 /**
  * Marks a product page, one with the frame and the product view (estate ADR-035 point 11). The
  * page embeds `viewInitScript(root)` from `@khelias/ui/view` itself.
@@ -179,6 +188,8 @@ export interface SiteHeaderBaseOptions<Node, Code extends string = string> {
   readonly fixed?: boolean;
   /** A demo's note and family link, shown in the frame view; needs `rooms` and a title. */
   readonly demo?: SiteHeaderDemo;
+  /** A link in front of the theme toggle from 48rem, in the rooms menu below that; needs `rooms`. */
+  readonly code?: SiteHeaderCode;
   readonly product?: SiteHeaderProduct;
   readonly attrs?: SiteHeaderPartAttrs;
 }
@@ -247,7 +258,7 @@ function prepareRooms(rooms: SiteHeaderRooms, attrs: Attrs | undefined) {
  * a broken header, attrs of a toggle not rendered included.
  */
 export function prepareHeader<Node, Code extends string>(options: SiteHeaderBaseOptions<Node, Code>, dark = false) {
-  const { brand, rooms, context, themeToggle, locales, activeLocale, languageLabel, fixed, demo, product, attrs = {} } = options;
+  const { brand, rooms, context, themeToggle, locales, activeLocale, languageLabel, fixed, demo, code, product, attrs = {} } = options;
   if (locales.length === 0) throw new TypeError('site-header: locales is empty');
   if (new Set(locales.map((locale) => locale.code)).size !== locales.length) {
     throw new TypeError('site-header: two locales have the same code');
@@ -259,6 +270,8 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
   if (attrs.theme && !themeToggle) throw new TypeError('site-header: attrs.theme without themeToggle');
   if (attrs.rooms && !rooms) throw new TypeError('site-header: attrs.rooms without rooms');
   if (demo && !rooms) throw new TypeError('site-header: demo without rooms');
+  // A phone has the link only in the menu.
+  if (code && !rooms) throw new TypeError('site-header: code without rooms');
   // The front page has no name of its own beside the mark.
   const room = rooms && rooms.current !== 'home' ? roomById(rooms.current) : undefined;
   // The product view shows only the title on the left, so a product needs one.
@@ -331,6 +344,19 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
         text: FAMILY_LINK_LABEL[checkedRoomLocale(rooms.locale)],
       },
     },
+    code: code && rooms && {
+      link: [
+        ['class', 'site-header__code'],
+        ['href', checkedHref('site-header', 'code', code.href)],
+      ] as Pairs,
+      menuLink: [
+        ['class', 'site-header__menu-code'],
+        ['href', code.href],
+      ] as Pairs,
+      icon: CODE_ICON,
+      textAttrs: [['class', 'site-header__code-text']] as Pairs,
+      text: CODE_LINK_LABEL[checkedRoomLocale(rooms.locale)],
+    },
     buttons: locales.map(({ code, label, attrs: extra }) => ({
       code,
       label,
@@ -347,11 +373,9 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
   };
 }
 
-// Simple Icons' GitHub and LinkedIn marks (CC0), as khe.ee has shown them.
+// The LinkedIn mark is Simple Icons' (CC0) too.
 const FOOTER_ICONS = {
-  github: icon('site-footer__icon', [
-    'M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z',
-  ]),
+  github: icon('site-footer__icon', [GITHUB_PATH]),
   linkedin: icon('site-footer__icon', [
     'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
   ]),
@@ -367,6 +391,9 @@ export interface SiteFooterLink<Node> {
 
 /** The KHE.ee link of the product view: a link without an icon. */
 export type SiteFooterHome<Node> = Omit<SiteFooterLink<Node>, 'icon'>;
+
+/** The link to the page's own code: its mark is always GitHub's. */
+export type SiteFooterCode<Node> = Omit<SiteFooterLink<Node>, 'icon'>;
 
 export interface SiteFooterLine<Node> {
   readonly text: Node;
@@ -384,7 +411,12 @@ export interface SiteFooterBaseOptions<Node> {
   readonly label: string;
   /** The KHE.ee link in front of the links, shown in the product view only (estate ADR-035 point 11). */
   readonly home?: SiteFooterHome<Node>;
-  /** In order; at least one. */
+  /**
+   * The page's own code, first after `home`, with the GitHub mark; below 48rem a pill on a row of
+   * its own. `attrs` go on its text, so a page script that writes it leaves the mark.
+   */
+  readonly code?: SiteFooterCode<Node>;
+  /** In order; at least one, unless there is `code`. */
   readonly links: readonly SiteFooterLink<Node>[];
   /** Lines of text under the links, e.g. where the site is hosted. */
   readonly lines?: readonly SiteFooterLine<Node>[];
@@ -395,8 +427,8 @@ const FOOTER_PARTS = ['footer', 'nav'] as const;
 
 /** The checked parts of the footer, in contract order, that both renderers only lay out. */
 export function prepareFooter<Node>(options: SiteFooterBaseOptions<Node>) {
-  const { label, home, links, lines = [], attrs = {} } = options;
-  if (links.length === 0) throw new TypeError('site-footer: links is empty');
+  const { label, home, code, links, lines = [], attrs = {} } = options;
+  if (links.length === 0 && !code) throw new TypeError('site-footer: links is empty');
   checkedParts('site-footer', attrs, FOOTER_PARTS);
   const part = (name: string, own: Pairs, extra: Attrs | undefined) => withAttrs('site-footer', name, own, extra);
   const anchor = (name: string, where: string, own: Pairs, link: SiteFooterHome<Node>) => ({
@@ -407,12 +439,21 @@ export function prepareFooter<Node>(options: SiteFooterBaseOptions<Node>) {
   return {
     footer: part('footer', [['class', 'site-footer']], attrs.footer),
     nav: part('nav', [['aria-label', label]], attrs.nav),
-    // The home link is the first link, so the divider after it is the first divider.
+    // The home and code links come first, so CSS finds the divider after each.
     links: [
-      ...(home ? [{ ...anchor('home', 'home', [['class', 'site-footer__home']], home), icon: undefined }] : []),
+      ...(home ? [{ ...anchor('home', 'home', [['class', 'site-footer__home']], home), icon: undefined, text: undefined }] : []),
+      ...(code
+        ? [
+            {
+              ...anchor('code', 'code', [['class', 'site-footer__code']], { label: code.label, href: code.href }),
+              icon: FOOTER_ICONS.github,
+              text: part('code', [['class', 'site-footer__code-text']], code.attrs),
+            },
+          ]
+        : []),
       ...links.map((link, index) => {
         if (link.icon !== undefined && !Object.hasOwn(FOOTER_ICONS, link.icon)) throw new TypeError(`site-footer: unknown icon ${link.icon}`);
-        return { ...anchor('link', `links[${index}]`, [], link), icon: link.icon === undefined ? undefined : FOOTER_ICONS[link.icon] };
+        return { ...anchor('link', `links[${index}]`, [], link), icon: link.icon === undefined ? undefined : FOOTER_ICONS[link.icon], text: undefined };
       }),
     ],
     // Hidden from assistive technology, which lists the links anyway.

@@ -33,7 +33,7 @@ export const ROOMS: readonly Room[] = [
   {
     id: 'stories',
     name: { et: 'Unejänku', en: 'Sleepy Bunny' },
-    note: { et: 'Unejutud, ette loetud', en: 'Bedtime stories, read aloud' },
+    note: { et: 'Etteloetud unejutud', en: 'Bedtime stories, read aloud' },
     href: 'https://khe.ee/stories/',
   },
   {

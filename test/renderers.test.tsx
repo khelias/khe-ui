@@ -214,6 +214,16 @@ describe('renderSiteHeader', () => {
     expect(drawn(header)).toEqual(drawn(file));
   });
 
+  // The colours hang on the classes, so each name has to sit on its own face; a face is told by how its path starts.
+  it('names each face of the cube', () => {
+    const faces = parse(renderSiteHeader(fixtures['rooms only']!)).querySelectorAll('.site-header__mark path:not(.site-header__mark-letter)');
+    expect([...faces].map((face) => [face.getAttribute('class'), face.getAttribute('d')!.split('A')[0]])).toEqual([
+      ['site-header__mark-left', 'M80 149.5'],
+      ['site-header__mark-right', 'M80 80L140.23 45.25'],
+      ['site-header__mark-top', 'M80 80L19.77 45.25'],
+    ]);
+  });
+
   it('nests the parts as the contract says', () => {
     const doc = parse(renderSiteHeader(fixtures['rooms and a title']!));
     const inner = [...doc.querySelector('.site-header__inner')!.children].map((child) => `${child.localName}.${child.className}`);

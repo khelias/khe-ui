@@ -24,14 +24,13 @@ describe('ROOMS', () => {
     expect(ROOMS.map((room) => room.id)).toEqual([...ROOM_IDS]);
   });
 
-  it('names and notes every room in both locales, and gives an open one a public https address', () => {
+  it('names and notes every room in both locales, and gives it a public https address', () => {
     for (const room of ROOMS) {
       for (const locale of ['et', 'en'] as const) {
         expect(room.name[locale]).toMatch(/\S/);
         expect(room.note[locale]).toMatch(/\S/);
       }
-      if (room.id === 'makett') expect(room.href).toBeUndefined();
-      else expect(room.href).toMatch(/^https:\/\/(?:games\.|kuul\.)?khe\.ee\/(?:[a-z]+\/)?$/);
+      expect(room.href).toMatch(/^https:\/\/(?:(?:games\.|kuul\.)?khe\.ee\/(?:[a-z]+\/)?|taskukodu\.ee\/)$/);
     }
   });
 });
@@ -46,10 +45,6 @@ describe('roomHref', () => {
     expect(() => roomHref('attic' as never, 'et')).toThrow(/unknown room attic/);
     expect(() => roomHref('home', 'fi' as never)).toThrow(/unknown locale fi/);
   });
-
-  it('has no address for a room not open yet', () => {
-    expect(() => roomHref('makett', 'et')).toThrow(/makett is not open yet/);
-  });
 });
 
 describe('setRoomsLocale', () => {
@@ -62,8 +57,8 @@ describe('setRoomsLocale', () => {
     expect(doc.querySelector('.site-header__rooms-menu')!.getAttribute('aria-label')).toBe('Toad');
     const items = [...doc.querySelectorAll('a.site-header__room')];
     expect(items.map((item) => item.querySelector('.site-header__room-name')!.textContent)).toEqual(MENU_ROOMS.map((room) => room.name.et));
-    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(MENU_ROOMS.map((room) => `${room.name.et}, ${room.note.et}${room.href ? '' : ', Varsti'}`));
-    expect(items.map((item) => item.getAttribute('href'))).toEqual(MENU_ROOMS.map(({ id, href }) => (href ? roomHref(id, 'et') : null)));
+    expect(items.map((item) => item.getAttribute('aria-label'))).toEqual(MENU_ROOMS.map((room) => `${room.name.et}, ${room.note.et}${room.soon ? ', Varsti' : ''}`));
+    expect(items.map((item) => item.getAttribute('href'))).toEqual(MENU_ROOMS.map(({ id }) => roomHref(id, 'et')));
     expect(doc.querySelector('[aria-current="true"]')!.getAttribute('data-khe-room')).toBe('trips');
     setRoomsLocale(doc, 'en');
     expect(doc.querySelector('.site-header__rooms')!.getAttribute('aria-label')).toBe('Retk, Rooms');

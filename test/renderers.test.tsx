@@ -289,15 +289,6 @@ describe('renderSiteHeader', () => {
     for (const options of Object.values(fixtures)) expect(renderSiteHeader(options)).not.toMatch(/kicker|site-header__(?:context|slash|rooms-name|room-dot|room-note|room-check)/);
   });
 
-  it('names a page whose room is not open yet, and opens it where the app gives its own address', () => {
-    const closed = parse(renderSiteHeader({ ...base, rooms: { current: 'makett', locale: 'et' } }));
-    expect(closed.querySelector('.site-header__title')!.localName).toBe('strong');
-    const own = parse(renderSiteHeader({ ...base, rooms: { current: 'makett', locale: 'et', currentHref: '/' } }));
-    const item = own.querySelector('a.site-header__room[data-khe-room="makett"]')!;
-    expect([item.getAttribute('href'), item.getAttribute('aria-label'), item.hasAttribute('aria-disabled')]).toEqual(['/', 'Taskukodu, Sinu maja makett', false]);
-    expect(own.querySelector('.site-header__room-soon')).toBeNull();
-  });
-
   it('shows no rooms button or list without rooms', () => {
     const doc = parse(renderSiteHeader(fixtures['no rooms (landing)']!));
     expect(doc.querySelector('.site-header__rooms, .site-header__rooms-menu, [popover]')).toBeNull();
@@ -316,13 +307,13 @@ describe('renderSiteHeader', () => {
       ['server', 'https://khe.ee/architecture/?lang=et', 'Koduserver, Kuidas see kõik töötab'],
       ['agents', 'https://khe.ee/agents/?lang=et', 'Agendid, Kuidas seda kõike ehitatakse'],
       ['globe', 'https://kuul.khe.ee/?lang=et', 'Lumekuul, Vaata oma kodu klaaskuulis'],
-      ['makett', null, 'Taskukodu, Sinu maja makett, Varsti'],
+      ['makett', 'https://taskukodu.ee/?lang=et', 'Taskukodu, Sinu maja makett, Varsti'],
       ['home', 'https://khe.ee/?lang=et', 'Avaleht, khe.ee'],
     ]);
-    // not open yet: a link that leads nowhere, with the word on the board in its picture
+    // still to come: the word on the board in its picture
     expect(doc.querySelectorAll('.site-header__room-soon')).toHaveLength(1);
     expect(renderSiteHeader({ ...base, rooms: { current: 'adventure', locale: 'en' } })).toContain(
-      '<a class="site-header__room" data-khe-room="makett" role="link" aria-disabled="true" aria-label="Taskukodu, Your house, to scale, Soon">' +
+      '<a class="site-header__room" data-khe-room="makett" href="https://taskukodu.ee/?lang=en" aria-label="Taskukodu, Your house, to scale, Soon">' +
         '<span class="site-header__room-box" aria-hidden="true"><span class="site-header__logo" data-khe-logo="makett" aria-hidden="true"></span><span class="site-header__room-soon">Soon</span></span>',
     );
     const current = (html: ParentNode) => [...html.querySelectorAll('[aria-current]')].map((item) => item.getAttribute('data-khe-room'));

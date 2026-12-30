@@ -131,10 +131,9 @@ the tests and the consumers' checks:
   `a.site-header__room` with `data-khe-room`, `href` (the room's address
   with `?lang=`, or `currentHref` as given, then `data-khe-room-own=""`),
   `aria-label` (the name, ", " and the note) and, for the current room,
-  `aria-current="true"`. A room without an address in `ROOMS` is not open yet: no `href`, but
-  `role="link"` and `aria-disabled="true"`, its label ends in "Varsti" / "Soon", and its box holds
-  `span.site-header__room-soon` with that word, on the board in its picture; when it opens, it gets
-  the address and a picture without the board. The link holds `span.site-header__room-box`
+  `aria-current="true"`. A `soon` room in `ROOMS` has its page, but what it sells is still to
+  come: its label ends in "Varsti" / "Soon", and its box holds `span.site-header__room-soon` with
+  that word, on the board in its picture; when it is there, `soon` goes and the picture loses the board. The link holds `span.site-header__room-box`
   (`aria-hidden="true"`; its logo inside, but none for `home`) and
   `span.site-header__room-name`. With `code`, `a.site-header__menu-code` with
   `href` follows the `ul`, holding `svg.site-header__code-icon` and

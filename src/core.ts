@@ -205,7 +205,6 @@ const logoAttrs = (room: RoomId): Pairs => [
 /** A link to a room, where the app may lead the current one to its own address; setRoomsLocale reads both marks. */
 function roomLink({ current, currentHref, locale }: SiteHeaderRooms, room: Room): Pairs {
   const own = room.id === current ? currentHref : undefined;
-  if (own === undefined && !room.href) return [['data-khe-room', room.id]];
   return [
     ['data-khe-room', room.id],
     ['href', own === undefined ? hrefWithLang(room, checkedRoomLocale(locale)) : checkedHref('site-header', 'rooms.currentHref', own)],
@@ -236,25 +235,19 @@ function prepareRooms(rooms: SiteHeaderRooms, attrs: Attrs | undefined) {
       ['popover', ''],
       ['aria-label', ROOMS_LABEL[locale]],
     ] as Pairs,
-    items: MENU_ROOMS.map((room) => {
-      const link = roomLink(rooms, room);
-      const open = link.some(([name]) => name === 'href');
-      return {
-        id: room.id,
-        attrs: [
-          ['class', 'site-header__room'],
-          ...link,
-          // out of the tab order, and still read out as a link that does not work yet
-          ...(open ? [] : ([['role', 'link'], ['aria-disabled', 'true']] as const)),
-          ['aria-label', roomItemName(room, locale, open)],
-          ...(room.id === current.id ? [['aria-current', 'true'] as const] : []),
-        ] as Pairs,
-        name: room.name[locale],
-        // The front page's box is the mark itself, which needs no logo.
-        logo: room.id === 'home' ? undefined : logoAttrs(room.id),
-        soon: open ? undefined : SOON_LABEL[locale],
-      };
-    }),
+    items: MENU_ROOMS.map((room) => ({
+      id: room.id,
+      attrs: [
+        ['class', 'site-header__room'],
+        ...roomLink(rooms, room),
+        ['aria-label', roomItemName(room, locale)],
+        ...(room.id === current.id ? [['aria-current', 'true'] as const] : []),
+      ] as Pairs,
+      name: room.name[locale],
+      // The front page's box is the mark itself, which needs no logo.
+      logo: room.id === 'home' ? undefined : logoAttrs(room.id),
+      soon: room.soon ? SOON_LABEL[locale] : undefined,
+    })),
   };
 }
 
@@ -312,7 +305,7 @@ export function prepareHeader<Node, Code extends string>(options: SiteHeaderBase
     mark: MARK,
     rooms: rooms && prepareRooms(rooms, attrs.rooms),
     title: named && {
-      tag: named.href.some(([name]) => name === 'href') ? ('a' as const) : ('strong' as const),
+      tag: named.href.length ? ('a' as const) : ('strong' as const),
       attrs: [['class', 'site-header__title'], ...named.href] as Pairs,
       text: titleText,
       logo: room && logoAttrs(room.id),

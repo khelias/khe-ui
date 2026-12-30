@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SiteHeader, type SiteHeaderProps, useThemeOverride } from '../src/react.js';
+import { MENU_ROOMS } from '../src/rooms.js';
 import { parse, setSystem } from './dom.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -149,7 +150,7 @@ describe('SiteHeader rooms menu', () => {
   it('marks the current room only', () => {
     const root = mount(<SiteHeader {...props} rooms={{ current: 'trips', locale: 'en', currentHref: '/' }} />);
     const items = [...root.querySelectorAll('a.site-header__room')];
-    expect(items).toHaveLength(9);
+    expect(items).toHaveLength(MENU_ROOMS.length);
     const current = items.filter((item) => item.getAttribute('aria-current') === 'true');
     expect(items.filter((item) => item.hasAttribute('aria-current'))).toEqual(current);
     expect(current.map((item) => item.getAttribute('data-khe-room'))).toEqual(['trips']);

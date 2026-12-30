@@ -102,6 +102,7 @@ export function SiteHeader<Code extends string = string>(options: SiteHeaderProp
                     <a {...props(item.attrs)}>
                       <span className="site-header__room-box" aria-hidden="true">
                         {item.logo ? <span {...props(item.logo)} /> : null}
+                        {item.soon ? <span className="site-header__room-soon">{item.soon}</span> : null}
                       </span>
                       <span className="site-header__room-name">{item.name}</span>
                     </a>

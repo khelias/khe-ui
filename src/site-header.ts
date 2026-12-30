@@ -35,7 +35,7 @@ export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions
           '      <ul>',
           ...rooms.items.map(
             (item) =>
-              `        <li class="site-header__rooms-item">${tag('a', item.attrs)}<span class="site-header__room-box" aria-hidden="true">${logo(item.logo)}</span>` +
+              `        <li class="site-header__rooms-item">${tag('a', item.attrs)}<span class="site-header__room-box" aria-hidden="true">${logo(item.logo)}${item.soon ? `<span class="site-header__room-soon">${escapeHtml(item.soon)}</span>` : ''}</span>` +
               `<span class="site-header__room-name">${escapeHtml(item.name)}</span></a></li>`,
           ),
           '      </ul>',

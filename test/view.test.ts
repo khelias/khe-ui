@@ -109,8 +109,8 @@ describe('viewInitScript', () => {
     expect(load({ storage: blocked, referrer: 'https://khe.ee/' })).toBe('product');
   });
 
-  it('counts every origin of the rooms list as a frame page', () => {
-    for (const origin of new Set(ROOMS.map((room) => new URL(room.href).origin))) {
+  it('counts every origin of the rooms list as a frame page, but the globe\'s, which has no KHE header', () => {
+    for (const origin of new Set(ROOMS.flatMap(({ id, href }) => (href && id !== 'globe' ? [new URL(href).origin] : [])))) {
       window.sessionStorage.clear();
       expect(load({ referrer: `${origin}/`, origin: 'https://example.com' }), origin).toBe('frame');
     }

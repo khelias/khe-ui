@@ -227,6 +227,8 @@ html:has(.site-header--fixed) {
 .site-header__logo[data-khe-logo="adventure"] { background-image: url('./menu/adventure.svg'); }
 .site-header__logo[data-khe-logo="server"] { background-image: url('./menu/server.svg'); }
 .site-header__logo[data-khe-logo="agents"] { background-image: url('./menu/agents.svg'); }
+.site-header__logo[data-khe-logo="globe"] { background-image: url('./menu/globe.svg'); }
+.site-header__logo[data-khe-logo="makett"] { background-image: url('./menu/makett.svg'); }
 .site-header__logo[data-khe-logo="games"] { background-image: url('./menu/games.svg'); }
 
 /* The arrow between the mark and the page's name. Its margins hand the empty space of a
@@ -363,6 +365,8 @@ html:has(.site-header--fixed) {
 .site-header__room[data-khe-room="adventure"] > .site-header__room-box { background-image: url('./menu/adventure.webp'); }
 .site-header__room[data-khe-room="server"] > .site-header__room-box { background-image: url('./menu/server.webp'); }
 .site-header__room[data-khe-room="agents"] > .site-header__room-box { background-image: url('./menu/agents.webp'); }
+.site-header__room[data-khe-room="globe"] > .site-header__room-box { background-image: url('./menu/globe.webp'); }
+.site-header__room[data-khe-room="makett"] > .site-header__room-box { background-image: url('./menu/makett.webp'); }
 .site-header__room[data-khe-room="home"] > .site-header__room-box { background-image: url('./menu/home.svg'); background-size: 84%; }
 
 .site-header__room-box > .site-header__logo {
@@ -378,7 +382,27 @@ html:has(.site-header--fixed) {
   outline-offset: 3px;
 }
 
-.site-header__room:active > .site-header__room-box {
+.site-header__room:not([href]) {
+  cursor: default;
+}
+
+/* The word on the board that hangs in the picture of a room not open yet, sized by the box; the board is as white in both themes. */
+.site-header__room:not([href]) > .site-header__room-box {
+  container-type: inline-size;
+}
+
+.site-header__room-soon {
+  position: absolute;
+  inset: 16.5% 20.5% 67.5%;
+  display: grid;
+  place-content: center;
+  color: #2b2e33;
+  font-size: 13.5cqw;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.site-header__room[href]:active > .site-header__room-box {
   transform: scale(0.96);
 }
 
@@ -613,7 +637,7 @@ html:has(.site-header--fixed) {
     color: var(--khe-header-text);
   }
 
-  .site-header__room:hover > .site-header__room-box {
+  .site-header__room[href]:hover > .site-header__room-box {
     transform: scale(1.03);
   }
 

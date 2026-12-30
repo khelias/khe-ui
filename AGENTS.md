@@ -48,7 +48,8 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   variable font in two subsets with its `OFL.txt`; an app imports it as
   `@khelias/ui/font.css` beside the header, which loads no font itself
 - `src/menu/` - the menu's pictures: `<room>.webp`, the room's box on khe.ee's front
-  page (264px, cut from khe-sites' `src/landing/opening/end-wide.webp`), and
+  page (264px, cut from khe-sites' `src/landing/opening/end-wide.webp`, the globe's and
+  Taskukodu's from the renders behind its `box-globe.webp` and `box-makett.webp`), and
   `<room>.svg`, its app's icon or logo. `site-header.css` loads them as backgrounds, so
   a page fetches the boxes only when its menu opens; a page without a bundler serves
   the folder beside the CSS
@@ -73,7 +74,7 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   [docs/usage.md](docs/usage.md). Imports nothing and touches no DOM at load,
   like `theme.ts`
 - `src/rooms.ts` - the rooms in order (`ROOM_IDS`, `ROOMS`, `ROOMS_LABEL`), the
-  menu's nine (`MENU_ROOMS`: the front page's eight boxes and the front page; the
+  menu's (`MENU_ROOMS`: the front page's boxes and the front page; the
   games hub has a name and a logo but no box), `roomHref(room, locale)` with
   `?lang=`, and `setRoomsLocale(root, locale)`, which rewrites a rendered menu, a
   demo's family link, the code links and the room's name after it for a page that switches language
@@ -130,7 +131,10 @@ the tests and the consumers' checks:
   `a.site-header__room` with `data-khe-room`, `href` (the room's address
   with `?lang=`, or `currentHref` as given, then `data-khe-room-own=""`),
   `aria-label` (the name, ", " and the note) and, for the current room,
-  `aria-current="true"`; it holds `span.site-header__room-box`
+  `aria-current="true"`. A room without an address in `ROOMS` is not open yet: no `href`, but
+  `role="link"` and `aria-disabled="true"`, its label ends in "Varsti" / "Soon", and its box holds
+  `span.site-header__room-soon` with that word, on the board in its picture; when it opens, it gets
+  the address and a picture without the board. The link holds `span.site-header__room-box`
   (`aria-hidden="true"`; its logo inside, but none for `home`) and
   `span.site-header__room-name`. With `code`, `a.site-header__menu-code` with
   `href` follows the `ul`, holding `svg.site-header__code-icon` and
@@ -217,7 +221,8 @@ header fills its container; a page that puts it inside a padded container
 makes it full-bleed itself. Muted text, inactive-button and menu text
 contrast stay at 4.5:1 or more against the defaults (muted on the menu's current ground is 4.47:1 in
 light), and the `.ee` and the focus ring at 3:1 on the family paper and
-surface of each theme (tests read them from the CSS); a new property needs a default and is used through `var()` only. The
+surface of each theme (tests read them from the CSS); a new property needs a default and is used through `var()` only.
+The word on a closed room's board is the one fixed colour, since the board is a picture. The
 toggle uses the switcher's border and background tokens (a fixed 50% radius,
 a circle; the switcher's own radius, a pill by default, also sets its buttons'
 radius, less the padding) and draws

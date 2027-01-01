@@ -106,19 +106,24 @@ swipe close the rooms menu instead of leaving the page. `backCloses(element)` do
 `<dialog>` or `popover`, and `openLayer(close)` for anything else: call what it returns once the layer
 is closed. Undo `backCloses` before its element leaves the page.
 
-Call `wireRoomsMenu()` at load also where there is no menu: it takes "Back" past what a reload left. In
-React call it in an effect of the component that renders the header, and return its undo.
+Call `wireRoomsMenu()` at load also where there is no menu: it takes "Back" past what a reload left. Call
+it before the page adds a `popstate` listener of its own, since Chrome asks a window's listeners in the
+order they were added. In React call it in an effect of the component that renders the header, and return
+its undo.
 
 An open layer stands on an entry of its own in the browser's history, and the entry stays when the layer
 is closed by its button: the next layer takes it, and "Back" goes past it. What follows from that:
 
 - A page that calls `replaceState` passes `history.state` on, and one that calls `pushState` starts a
   state of its own, without the old one's `kheLayers`.
-- The page's own `popstate` listeners do not hear of a step that only a layer took. An address that the
+- The page's own later `popstate` listeners do not hear of a step that only a layer took. An address that the
   page writes while a layer is open is lost when "Back" closes that layer, so write it again then.
 - "Forward" onto the entry of a closed layer is the page's own step, with the address it was left with.
 - Where nothing lies before the page in the history, the first "Back" after a layer was closed by its
   button does nothing but bring the address from before the layer, and the next one leaves.
+- A page that steps back by itself from under an open layer adds the layer's steps: `history.go(-1 - depth)`,
+  with `depth` from `history.state.kheLayers`.
+- Safari forgets the mark on a page whose iframe has written to the history, so a second "Back" may be needed.
 
 ```js
 import { backCloses, wireRoomsMenu } from '@khelias/ui/back';

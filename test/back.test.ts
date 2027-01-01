@@ -53,7 +53,7 @@ const goBack = () => {
   page.history.back();
   arrive();
 };
-/** What the rest of the page hears; the module listens first, as capturing does in a browser. */
+/** What the rest of the page hears, listening after the module. */
 const hear = () => {
   back.wireRoomsMenu();
   const heardByPage = vi.fn();

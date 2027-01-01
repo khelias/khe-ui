@@ -99,6 +99,34 @@ const { dark, toggle } = useThemeOverride('my-site-theme');
 Style the page from `<html data-theme="light|dark">`, falling back to
 `prefers-color-scheme` when it is absent.
 
+## The phone's "Back"
+
+`wireRoomsMenu()` from `@khelias/ui/back`, called once at load, makes the phone's "Back" and an iPhone's
+swipe close the rooms menu instead of leaving the page. `backCloses(element)` does the same for a native
+`<dialog>` or `popover`, and `openLayer(close)` for anything else: call what it returns once the layer
+is closed. Undo `backCloses` before its element leaves the page.
+
+Call `wireRoomsMenu()` at load also where there is no menu: it takes "Back" past what a reload left. In
+React call it in an effect of the component that renders the header, and return its undo.
+
+An open layer stands on an entry of its own in the browser's history, and the entry stays when the layer
+is closed by its button: the next layer takes it, and "Back" goes past it. What follows from that:
+
+- A page that calls `replaceState` passes `history.state` on, and one that calls `pushState` starts a
+  state of its own, without the old one's `kheLayers`.
+- The page's own `popstate` listeners do not hear of a step that only a layer took. An address that the
+  page writes while a layer is open is lost when "Back" closes that layer, so write it again then.
+- "Forward" onto the entry of a closed layer is the page's own step, with the address it was left with.
+- Where nothing lies before the page in the history, the first "Back" after a layer was closed by its
+  button does nothing but bring the address from before the layer, and the next one leaves.
+
+```js
+import { backCloses, wireRoomsMenu } from '@khelias/ui/back';
+
+wireRoomsMenu();
+backCloses(document.querySelector('dialog'));
+```
+
 ## Language
 
 `@khelias/ui/locale` decides which language a page shows and remembers a

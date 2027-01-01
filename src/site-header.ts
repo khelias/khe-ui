@@ -15,7 +15,7 @@ const logo = (attrs: Pairs | undefined) => (attrs ? `${tag('span', attrs)}</span
  * The KHE site header as an HTML string, for pages built without a framework.
  * It holds no behaviour: the page wires the `data-lang-option` buttons itself, and
  * the theme toggle through `wireThemeToggle` from `@khelias/ui/theme`; the rooms menu
- * is a native popover.
+ * is a native popover, which the phone's "Back" closes through `wireRoomsMenu` from `@khelias/ui/back`.
  */
 export function renderSiteHeader<Code extends string>(options: SiteHeaderOptions<Code>): string {
   const { header, brand, mark, rooms, title, theme, switcher, demo, code, buttons } = prepareHeader(options);

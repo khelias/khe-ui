@@ -30,7 +30,7 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
 
 - `npm run check` - typecheck, tests, build, and `scripts/check-pack.mjs`,
   which fails unless `npm pack` would ship exactly the expected files,
-  `dist/theme.js`, `dist/locale.js`, `dist/rooms.js` and `dist/view.js`
+  `dist/theme.js`, `dist/back.js`, `dist/locale.js`, `dist/rooms.js` and `dist/view.js`
   import nothing and `dist/design-lint.js` starts with the node shebang
 - `npm test` - the tests only
 - `npm run build` - `dist/`: `tsc -p tsconfig.build.json` plus copies of
@@ -73,6 +73,9 @@ Node built-ins only ([docs/decisions/005](docs/decisions/005-design-check-as-a-n
   `readUrlLocale` and `syncUrlLocale`; the rules are in
   [docs/usage.md](docs/usage.md). Imports nothing and touches no DOM at load,
   like `theme.ts`
+- `src/back.ts` - "Back" closes an open layer before it leaves the page: `wireRoomsMenu`,
+  `backCloses` for a native dialog or popover, `openLayer` for the rest
+  ([docs/usage.md](docs/usage.md)). Imports nothing and touches no DOM at load, like `theme.ts`
 - `src/rooms.ts` - the rooms in order (`ROOM_IDS`, `ROOMS`, `ROOMS_LABEL`), the
   menu's (`MENU_ROOMS`: the front page's boxes and the front page; the
   games hub has a name and a logo but no box), `roomHref(room, locale)` with

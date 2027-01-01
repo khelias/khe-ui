@@ -1,6 +1,6 @@
 {
   "name": "@khelias/ui",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "The KHE site header with its rooms menu and theme toggle, and the site footer: CSS custom properties, HTML-string renderers, React components and framework-free theme, language and rooms modules; and khe-design-lint, the family design check.",
   "license": "MIT AND OFL-1.1",
   "author": "Kaido Henrik Elias",
@@ -38,6 +38,10 @@
     "./theme": {
       "types": "./dist/theme.d.ts",
       "default": "./dist/theme.js"
+    },
+    "./back": {
+      "types": "./dist/back.d.ts",
+      "default": "./dist/back.js"
     },
     "./locale": {
       "types": "./dist/locale.d.ts",
